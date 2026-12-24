@@ -189,14 +189,14 @@ def edit_date(
     return save_date(request, db, own_date(db, user, date_id), form, "/my/venue/dates")
 
 
-@router.get("/my/venue/dates/{date_id}/fits")
-def date_fits(request: Request, db: DB, user: VenueUser, date_id: int):
+@router.get("/my/venue/dates/{date_id}/bands")
+def matching_bands(request: Request, db: DB, user: VenueUser, date_id: int):
     open_date = own_date(db, user, date_id)
     if open_date.status not in booking.AVAILABLE or open_date.date < today():
         flash(request, "That date isn't open any more.")
         return redirect("/my/venue/dates")
-    fits = bands_for_date(db, open_date)
-    return render(request, "date_fits.html", open_date=open_date, fits=fits)
+    matches = bands_for_date(db, open_date)
+    return render(request, "matching_bands.html", open_date=open_date, matches=matches)
 
 
 @router.post("/my/venue/dates/{date_id}/remove")

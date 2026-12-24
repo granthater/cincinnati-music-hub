@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}About{% endblock %}
+{% macro words(text, reminder) %}
+{% if text.strip() %}<p class="long-text">{{ text.strip() }}</p>
+{% else %}<p class="to-write">Not written yet: {{ reminder }} Add it in app/about.py. Only you see this note, and only in development.</p>{% endif %}
+{% endmacro %}
+{% macro section(heading, text, reminder) %}
+{% if text.strip() or drafting %}
+<h2>{{ heading }}</h2>
+{{ words(text, reminder) }}
+{% endif %}
+{% endmacro %}
+{% block content %}
+<h1>About</h1>
+{% if about.WHY.strip() or drafting %}{{ words(about.WHY, "why you're making this.") }}{% endif %}
+{% if about.NAME.strip() or drafting %}{{ words(about.NAME, "your name.") }}{% endif %}
+
+<h2>How dates and bands are matched</h2>
+<p>Bands see dates in a genre they play, plus dates open to any genre, on nights they have no show listed here. Venues see the same thing the other way round, for bands that say they're booking shows.</p>
+<p>Whoever shares the most genres is listed first. Popularity doesn't count, nobody can pay to move up, and no AI is involved. The venue picks who plays.</p>
+<p>A person checks every band and venue before it's listed.</p>
+
+{{ section("Promises", about.PROMISES, "what you promise the people who use this.") }}
+{{ section("How this was built", about.HOW_IT_WAS_BUILT, "how the site was made, including any AI help.") }}
+{% if about.CONTACT_EMAIL.strip() or drafting %}
+<h2>Get in touch</h2>
+{% if about.CONTACT_EMAIL.strip() %}<p><a href="mailto:{{ about.CONTACT_EMAIL.strip() }}">{{ about.CONTACT_EMAIL.strip() }}</a></p>
+{% else %}{{ words("", "an email address people can reach you at.") }}{% endif %}
+{% endif %}
+{% endblock %}

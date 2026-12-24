@@ -108,3 +108,5 @@ summary { font-weight: 600; cursor: pointer; }
 .reason { font-weight: 600; color: var(--good); }
 .when { font-size: 1.25rem; font-weight: 600; }
 h1 a { color: inherit; text-decoration-thickness: 2px; }
+.site-footer { border-top: 1px solid var(--line); padding: 1.25rem 0 2rem; }
+.to-write { border: 2px dashed var(--ink); padding: .7rem 1rem; border-radius: 4px; }

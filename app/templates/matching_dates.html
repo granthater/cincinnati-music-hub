@@ -1,21 +1,21 @@
 {% extends "base.html" %}
 {% from "_macros.html" import date_rows, status_note %}
-{% block title %}Good fits{% endblock %}
+{% block title %}Matching dates{% endblock %}
 {% block content %}
-<h1>Good fits</h1>
+<h1>Matching dates</h1>
 {% if not band %}
 <p>Create a profile with your genres to see dates that suit you.</p>
 <p><a class="button" href="/my/band">Create your band profile</a></p>
 {% else %}
 {{ status_note(band) }}
-<p>Open dates that match your genres, on nights you're free.</p>
+<p>Open dates in your genres, or open to any genre, on nights you have no show.</p>
 {% if not band.genres %}
 <p class="status-note">Your profile has no genres, so only dates open to anyone are listed. <a href="/my/band">Add your genres</a></p>
 {% endif %}
 {% if "booking shows" not in band.looking_for_list %}
-<p class="status-note">Venues only see you in their good fits if your profile says you're booking shows. <a href="/my/band">Edit profile</a></p>
+<p class="status-note">Venues only see you in their matching bands if your profile says you're booking shows. <a href="/my/band">Edit profile</a></p>
 {% endif %}
-{% if fits %}{{ date_rows(fits | map(attribute="open_date"), band.status == "approved", [], show_venue=true, reasons=reasons) }}
+{% if matches %}{{ date_rows(matches | map(attribute="open_date"), band.status == "approved", [], show_venue=true, reasons=reasons) }}
 {% else %}<p>Nothing matches right now. <a href="/find-a-show">See every open date</a></p>{% endif %}
 {% endif %}
 {% endblock %}

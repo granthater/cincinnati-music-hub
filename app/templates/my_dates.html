@@ -14,7 +14,7 @@
     </div>
     {% if item.status != "booked" %}
     <div class="actions fixed">
-      <a class="button small" href="/my/venue/dates/{{ item.id }}/fits">Good fits</a>
+      <a class="button small" href="/my/venue/dates/{{ item.id }}/bands">Matching bands</a>
       <a class="button plain small" href="/my/venue/dates/{{ item.id }}">Edit</a>
       <form method="post" action="/my/venue/dates/{{ item.id }}/remove"><button class="danger small">Remove</button></form>
     </div>

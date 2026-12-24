@@ -14,7 +14,7 @@ bands promote their music, venues post open dates, and bands request shows.
 - **Profile**: a band or venue page with name, bio, genre tags, city, links, and photo URL.
 - **Looking-for tag**: a band can mark itself as "booking shows," "needs drummer," "needs bassist," "recording," or "collab."
 - **Open date**: a date a venue has available, with optional genres wanted, pay, set length, start time, age limit, and notes.
-- **Good fit**: an open date and a band that suit each other, with the reason shown.
+- **Match**: an open date and a band that suit each other, with the reason shown.
 - **Show request**: a band asks a venue for a specific open date, with a short message and a set of songs or a link.
 - **Show**: a confirmed request, appearing on the calendar.
 
@@ -73,9 +73,10 @@ bands promote their music, venues post open dates, and bands request shows.
 
 ### 9. Matching and show pages
 - Venues can fill in genres wanted, pay, set length, start time, and age limit for each open date. All are optional.
-- A band sees a "Good fits" list of open dates that share a genre with it, or are open to any genre, on nights it has no show.
-- A venue sees a "Good fits" list for each open date: approved bands marked "booking shows" that share a genre and have no show that night.
+- A band sees a "Matching dates" list of open dates that share a genre with it, or are open to any genre, on nights it has no show.
+- A venue sees a "Matching bands" list for each open date: approved bands marked "booking shows" that share a genre and have no show that night.
 - Each suggestion shows its reason. Order never depends on popularity.
+- A public About page says who runs the site and how matching works.
 - Every confirmed show has a public page that previews well when its link is shared.
 
 ## Non-Goals (for this build)
@@ -102,7 +103,7 @@ Build in this order. Each milestone must end with passing tests, a working brows
 4. **Show requests**: band requests a date, venue accepts or declines, auto-decline of competing requests, withdraw flow.
 5. **Calendar and admin**: public show calendar, admin moderation queue, edit and remove actions.
 6. **Email and deployment**: pluggable email backend, notification triggers, Dockerfile, production config.
-7. **Matching and show pages**: structured open dates, "Good fits" for bands and venues, a shareable page for each show.
+7. **Matching and show pages**: structured open dates, matching dates for bands and matching bands for venues, a shareable page for each show.
 
 ## Definition of Done (every milestone)
 - All tests for the milestone pass, and no earlier tests break.

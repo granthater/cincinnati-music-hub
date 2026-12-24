@@ -62,7 +62,9 @@ Choices the spec didn't settle, each with its reason.
 - **Genres match on whole tags, ignoring hyphens.** "hip-hop" matches "hip hop", but "punk rock" doesn't match "punk". The date form lists genres bands already use, so venues can pick the same words.
 - **More shared genres rank first, then the soonest date or the band's name.** Nothing ranks by popularity, so new bands aren't buried.
 - **A band that ever asked for a date isn't suggested for it,** even if it was declined or withdrew. It can still ask again from Find a Show.
-- **Only bands marked "booking shows" are suggested to venues.** Any band can see its own good fits, with a reminder to turn that on.
+- **Only bands marked "booking shows" are suggested to venues.** Any band can see its own matching dates, with a reminder to turn that on.
+- **The lists are called "Matching dates" and "Matching bands".** Plain names say what the rule does and don't sound like an algorithm's verdict.
+- **The About page's personal parts live in `app/about.py` and stay hidden in production until written,** so no placeholder or invented words can go live.
 - **Show pages leave out pay and notes.** They're for fans, and the deal is between the band and venue.
 - **The share preview uses the band's photo, or is text only without one.** A site-wide fallback image would need a public address setting.
 - **Sharing means copying the page's address.** Share buttons would need scripts or outside services.

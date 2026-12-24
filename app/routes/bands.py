@@ -70,8 +70,8 @@ def save(request: Request, db: DB, user: BandUser, form: Annotated[BandForm, For
     return redirect(f"/bands/{band.id}")
 
 
-@router.get("/my/fits")
-def good_fits(request: Request, db: DB, user: BandUser):
-    fits = dates_for_band(db, user.band) if user.band else []
-    reasons = {fit.open_date.id: fit.reason for fit in fits}
-    return render(request, "my_fits.html", band=user.band, fits=fits, reasons=reasons)
+@router.get("/my/matching-dates")
+def matching_dates(request: Request, db: DB, user: BandUser):
+    matches = dates_for_band(db, user.band) if user.band else []
+    reasons = {match.open_date.id: match.reason for match in matches}
+    return render(request, "matching_dates.html", band=user.band, matches=matches, reasons=reasons)

@@ -129,8 +129,9 @@ new file in `app/migrations/versions/`. A test fails if the models and migration
 
 ### 7. Matching and show pages (done)
 - Open dates have optional genres wanted, pay, set length, start time, and age limit, alongside the notes.
-- `/my/fits` shows a band the open dates that suit it. Venues get a "Good fits" button on each open date. Every suggestion says why it's there.
+- `/my/matching-dates` shows a band the open dates that suit it. Venues get a "Matching bands" button on each open date. Every suggestion says why it's there.
 - Each confirmed show has a public page at `/shows/<id>`, with a preview when its link is posted. It's linked from the calendar, the band's page, and the band's requests.
+- `/about` explains how matching works. **Your own words go in `app/about.py`.** Unwritten parts show a reminder in development and are left out in production.
 
 ### What's left
 All seven milestones are done. Ideas for later are at the end of [DECISIONS.md](DECISIONS.md).

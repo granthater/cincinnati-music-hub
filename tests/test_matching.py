@@ -95,7 +95,7 @@ def test_upgrade_keeps_dates_that_already_have_requests(tmp_path):
     engine.dispose()
 
 
-# Good fits
+# Matching dates and bands
 
 
 def test_band_sees_dates_that_suit_it(band, db):
@@ -109,7 +109,7 @@ def test_band_sees_dates_that_suit_it(band, db):
     make_show(db, band, make_venue(db), days=8)
     make_date(db, hall, 8, genres="punk", notes="BUSY")
     make_request(db, band, make_date(db, hall, 10, genres="punk", notes="ASKED"), status="declined")
-    page = band.browser.get("/my/fits").text
+    page = band.browser.get("/my/matching-dates").text
     assert "Matches hip-hop · free that night" in page
     assert "Open to any genre · free that night" in page
     assert page.index("MATCH") < page.index("ANYTHING")  # a genre match beats an earlier date
@@ -117,12 +117,12 @@ def test_band_sees_dates_that_suit_it(band, db):
         assert hidden not in page
 
 
-def test_band_is_told_how_to_get_better_fits(login, db):
+def test_band_is_told_how_to_get_better_matches(login, db):
     browser = login("new@example.com", "band")
-    assert "Create your band profile" in browser.get("/my/fits").text
+    assert "Create your band profile" in browser.get("/my/matching-dates").text
     make_band(db, email="new@example.com", status="pending")
     make_date(db, make_venue(db))
-    page = browser.get("/my/fits").text
+    page = browser.get("/my/matching-dates").text
     assert "Add your genres" in page and "booking shows" in page and "waiting for an admin" in page
     assert "/request" not in page  # it can't ask until it's approved
 
@@ -136,27 +136,27 @@ def test_venue_sees_bands_that_suit_a_date(venue, band, db):
     make_show(db, make_band(db, "Busy Band", genres="punk", **booking), make_venue(db), days=5)
     open_date = make_date(db, venue, 5, genres="punk,hip-hop")
     make_request(db, make_band(db, "Already Asked", genres="punk", **booking), open_date)
-    page = venue.browser.get(f"/my/venue/dates/{open_date.id}/fits").text
+    page = venue.browser.get(f"/my/venue/dates/{open_date.id}/bands").text
     assert "Matches punk, hip-hop · free that night" in page
     assert page.index("Our Band") < page.index("Aardvark One")  # more shared genres first
     for hidden in ("Jazz Cats", "Not Booking", "Pending Punks", "Busy Band", "Already Asked"):
         assert hidden not in page
 
 
-def test_fits_are_private_to_the_right_account(venue, band, login, client, db):
+def test_matches_are_private_to_the_right_account(venue, band, login, client, db):
     open_date = make_date(db, venue)
-    url = f"/my/venue/dates/{open_date.id}/fits"
+    url = f"/my/venue/dates/{open_date.id}/bands"
     other_venue = login("v2@example.com", "venue")
     make_venue(db, email="v2@example.com")
     assert other_venue.get(url).status_code == 404
     assert band.browser.get(url).status_code == 403
-    assert venue.browser.get("/my/fits").status_code == 403
+    assert venue.browser.get("/my/matching-dates").status_code == 403
     assert client.get(url).url.path == "/login"
 
 
-def test_no_fits_for_a_booked_date(venue, db):
+def test_no_matches_for_a_booked_date(venue, db):
     open_date = make_date(db, venue, status="booked")
-    assert venue.browser.get(f"/my/venue/dates/{open_date.id}/fits").url.path == "/my/venue/dates"
+    assert venue.browser.get(f"/my/venue/dates/{open_date.id}/bands").url.path == "/my/venue/dates"
 
 
 # Show pages
