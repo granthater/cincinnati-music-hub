@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% from "_macros.html" import tags %}
+{% block title %}Bands{% endblock %}
+{% block content %}
+<h1>Bands</h1>
+<form class="filters">
+  <label>Genre
+    <select name="genre">
+      <option value="">Any genre</option>
+      {% for option in genres %}<option {{ "selected" if option == genre }}>{{ option }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>Looking for
+    <select name="looking_for">
+      <option value="">Anything</option>
+      {% for option in looking_for_options %}<option {{ "selected" if option == looking_for }}>{{ option }}</option>{% endfor %}
+    </select>
+  </label>
+  <button>Filter</button>
+  {% if genre or looking_for %}<a href="/bands">Clear filters</a>{% endif %}
+</form>
+{% if bands %}
+<ul class="cards">
+  {% for band in bands %}
+  <li>
+    {% if band.photo_url %}<img src="{{ band.photo_url }}" alt="" loading="lazy" referrerpolicy="no-referrer">{% endif %}
+    <h2><a href="/bands/{{ band.id }}">{{ band.name }}</a></h2>
+    {% if band.city %}<p class="muted">{{ band.city }}</p>{% endif %}
+    {{ tags(band.genre_list) }}
+    {{ tags(band.looking_for_list, "looking") }}
+  </li>
+  {% endfor %}
+</ul>
+{% elif genre or looking_for %}
+<p>No bands match those filters.</p>
+{% else %}
+<p>No bands are listed yet.</p>
+{% endif %}
+{% endblock %}

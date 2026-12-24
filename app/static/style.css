@@ -49,7 +49,7 @@ form { margin: 0; }
 label { font-weight: 600; }
 label small { display: block; }
 input:not([type=radio], [type=checkbox]), textarea, select {
-  display: block; width: 100%; margin-top: .3rem; padding: .55rem .65rem; font: inherit; color: inherit;
+  display: block; width: 100%; margin-top: .3rem; padding: .55rem .65rem; font: inherit; font-weight: 400; color: inherit;
   background: #fff; border: 1px solid #7f88a6; border-radius: 4px;
 }
 fieldset { border: 0; padding: 0; margin: 0; }
@@ -66,3 +66,28 @@ button:hover, .button:hover { background: var(--blue-dark); border-color: var(--
 .danger:hover { background: var(--bad); border-color: var(--bad); }
 button.link { background: none; border: 0; color: var(--blue); font-weight: 400; }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
+
+.filters { display: flex; flex-wrap: wrap; align-items: end; gap: .8rem 1rem; margin-bottom: 1.75rem; }
+.filters label { min-width: 11rem; }
+.filters a { padding: .6rem 0; }
+
+.cards, .rows, .tags, .plain-list { list-style: none; margin: 0; padding: 0; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: 1rem; }
+.cards > li { background: var(--paper); border-radius: 6px; padding: 1.1rem 1.2rem; }
+.cards h2 { margin: 0; font-size: 1.25rem; }
+.cards p { margin: .2rem 0 0; }
+.cards img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 4px; margin-bottom: .8rem; }
+.photo { display: block; max-width: 100%; max-height: 24rem; border-radius: 6px; margin-bottom: 1.25rem; }
+.long-text { white-space: pre-line; }
+
+.tags { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .7rem; }
+.tags li { border: 1px solid var(--line); background: var(--paper); border-radius: 4px; padding: .1rem .55rem; font-size: .9rem; }
+.tags.looking li { background: var(--yellow); border-color: var(--yellow); }
+.status-note { background: var(--paper); border: 1px solid var(--ink); padding: .7rem 1rem; border-radius: 4px; max-width: none; }
+
+.rows > li { display: flex; gap: 1rem; align-items: flex-start; padding: .9rem 0; border-top: 1px solid var(--line); }
+.rows > li:last-child { border-bottom: 1px solid var(--line); }
+.rows > li > div { flex: 1; min-width: 0; }
+.rows p { margin: .25rem 0 0; }
+.date-tile { flex: none; width: 3.6rem; display: grid; text-align: center; background: var(--ink); color: #fff; border-radius: 4px; padding: .35rem 0; line-height: 1.15; font-size: .85rem; }
+.date-tile b { font: 400 1.6rem/1.1 var(--poster); color: var(--yellow); }

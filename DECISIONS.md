@@ -14,6 +14,13 @@ Choices the spec didn't settle, each with its reason.
 - **Links are stored as a JSON list of URLs.** It's the simplest shape that fits "links (JSON)".
 - **"Today" means today in Cincinnati,** whatever timezone the server uses.
 
+## Milestone 2: Band profiles and directory
+- **Pending and removed profiles are visible to their owner and to admins only.** Everyone else gets a 404. A note on the page tells the owner why.
+- **Editing an approved profile keeps it approved.** The spec only says new profiles start as pending, and admins can remove a profile at any time.
+- **Owners can edit a removed profile but not restore it.** Only an admin can approve it again.
+- **Genres are free text, saved in lowercase; looking-for tags are the spec's five.** The filters match whole tags, so "rock" doesn't match "rockabilly".
+- **Links and photos must be http or https addresses.** This blocks `javascript:` links. Photos aren't uploaded because the spec stores a photo URL.
+
 ## Suggested later
 - Password reset and email verification.
 - Limiting repeated login attempts.

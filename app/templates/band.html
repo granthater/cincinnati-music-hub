@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% from "_macros.html" import link_list, show_rows, status_note, tags %}
+{% block title %}{{ band.name }}{% endblock %}
+{% block content %}
+{{ status_note(band) }}
+{% if band.photo_url %}<img class="photo" src="{{ band.photo_url }}" alt="{{ band.name }}" referrerpolicy="no-referrer">{% endif %}
+<h1>{{ band.name }}</h1>
+{% if band.city %}<p class="muted">{{ band.city }}</p>{% endif %}
+{{ tags(band.genre_list) }}
+{% if band.looking_for_list %}
+<h2>Looking for</h2>
+{{ tags(band.looking_for_list, "looking") }}
+{% endif %}
+{% if band.bio %}
+<h2>About</h2>
+<p class="long-text">{{ band.bio }}</p>
+{% endif %}
+{{ link_list(band.links) }}
+<h2>Upcoming shows</h2>
+{% if shows %}{{ show_rows(shows, "venue") }}{% else %}<p>No upcoming shows.</p>{% endif %}
+{% if request.state.user and request.state.user.id == band.user_id %}
+<p><a class="button plain" href="/my/band">Edit profile</a></p>
+{% endif %}
+{% endblock %}

@@ -1,6 +1,17 @@
 {% extends "base.html" %}
+{% from "_macros.html" import status_note %}
 {% block title %}Dashboard{% endblock %}
 {% block content %}
+{% set user = request.state.user %}
 <h1>Dashboard</h1>
-<p>Logged in as {{ request.state.user.email }} ({{ request.state.user.role }}).</p>
+<p>Logged in as {{ user.email }} ({{ user.role }}).</p>
+{% if user.role == "band" %}
+  {% if user.band %}
+  {{ status_note(user.band) }}
+  <p class="actions"><a class="button" href="/bands/{{ user.band.id }}">View your profile</a> <a class="button plain" href="/my/band">Edit profile</a></p>
+  {% else %}
+  <p>Create a profile so venues and other musicians can find you.</p>
+  <p><a class="button" href="/my/band">Create your band profile</a></p>
+  {% endif %}
+{% endif %}
 {% endblock %}

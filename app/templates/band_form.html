@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% from "_macros.html" import error_list %}
+{% block title %}{{ heading }}{% endblock %}
+{% block content %}
+<h1>{{ heading }}</h1>
+{{ error_list(errors) }}
+<form method="post" class="stack narrow">
+  <label>Band name <input name="name" value="{{ form.name }}" maxlength="100" required></label>
+  <label>City <input name="city" value="{{ form.city }}" maxlength="100"></label>
+  <label>Genres <small>Separate with commas, like: rock, indie pop</small>
+    <input name="genres" value="{{ form.genres }}" maxlength="300"></label>
+  <fieldset>
+    <legend>Looking for</legend>
+    {% for option in looking_for_options %}
+    <label class="check"><input type="checkbox" name="looking_for" value="{{ option }}" {{ "checked" if option in form.looking_for }}> {{ option }}</label>
+    {% endfor %}
+  </fieldset>
+  <label>Bio <textarea name="bio" rows="6" maxlength="5000">{{ form.bio }}</textarea></label>
+  <label>Links <small>Full web addresses, one per line</small>
+    <textarea name="links" rows="3">{{ form.links }}</textarea></label>
+  <label>Photo address <small>A link to an image already on the web</small>
+    <input type="url" name="photo_url" value="{{ form.photo_url }}" maxlength="500"></label>
+  <button>Save profile</button>
+</form>
+{% endblock %}

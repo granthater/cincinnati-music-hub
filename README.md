@@ -65,8 +65,12 @@ new file in `app/migrations/versions/`. A test fails if the models and migration
 - Sign up as a band or venue, log in, and log out. Passwords are hashed with bcrypt.
 - Database tables, migrations, configuration, and the seed script.
 
+### 2. Band profiles and directory (done)
+- Bands create and edit a profile at `/my/band`. New profiles are `pending` and hidden from the public.
+- `/bands` lists approved bands, with genre and looking-for filters.
+- Each band's page shows its whole profile and its upcoming confirmed shows.
+
 ### What's left
-- 2: band profiles and directory
 - 3: venue profiles and open dates
 - 4: show requests
 - 5: calendar and admin

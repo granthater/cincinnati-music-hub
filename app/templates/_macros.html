@@ -5,3 +5,40 @@
 </ul>
 {% endif %}
 {% endmacro %}
+
+{% macro tags(values, kind="") %}
+{% if values %}
+<ul class="tags {{ kind }}">{% for value in values %}<li>{{ value }}</li>{% endfor %}</ul>
+{% endif %}
+{% endmacro %}
+
+{% macro status_note(profile) %}
+{% if profile.status == "pending" %}
+<p class="status-note">This profile is waiting for an admin to approve it. Until then, only you and admins can see it.</p>
+{% elif profile.status == "removed" %}
+<p class="status-note">An admin removed this profile, so the public can't see it.</p>
+{% endif %}
+{% endmacro %}
+
+{% macro link_list(links) %}
+{% if links %}
+<h2>Links</h2>
+<ul class="plain-list">
+  {% for link in links %}<li><a href="{{ link }}" rel="nofollow ugc noopener">{{ link }}</a></li>{% endfor %}
+</ul>
+{% endif %}
+{% endmacro %}
+
+{% macro date_tile(date) %}
+<time class="date-tile" datetime="{{ date.isoformat() }}"><span>{{ date.strftime("%b") }}</span><b>{{ date.day }}</b><span>{{ date.strftime("%a") }}</span></time>
+{% endmacro %}
+
+{% macro show_rows(shows, link_to) %}
+<ul class="rows">
+  {% for show in shows %}
+  {% set other = show.venue if link_to == "venue" else show.band %}
+  <li>{{ date_tile(show.date) }}
+    <div><h3><a href="/{{ link_to }}s/{{ other.id }}">{{ other.name }}</a></h3></div></li>
+  {% endfor %}
+</ul>
+{% endmacro %}

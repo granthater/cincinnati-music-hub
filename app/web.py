@@ -10,7 +10,7 @@ from fastapi.templating import Jinja2Templates
 from sqlalchemy.orm import Session
 
 from app.db import get_db
-from app.models import User
+from app.models import BandProfile, User, VenueProfile
 
 DB = Annotated[Session, Depends(get_db)]
 
@@ -48,6 +48,14 @@ def load_user(request: Request, db: DB) -> None:
         raise HTTPException(403)
     user_id = request.session.get("user_id")
     request.state.user = db.get(User, user_id) if user_id else None
+
+
+def can_view(request: Request, profile: BandProfile | VenueProfile) -> bool:
+    """Approved profiles are public. Others are visible to their owner and to admins."""
+    user = request.state.user
+    return profile.status == "approved" or bool(
+        user and (user.role == "admin" or user.id == profile.user_id)
+    )
 
 
 class LoginRequired(Exception):
