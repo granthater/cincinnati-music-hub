@@ -116,7 +116,7 @@ def check_date(db: Session, venue: VenueProfile, date_text: str, notes: str, cur
 
 
 def own_date(db: Session, user, date_id: int) -> OpenDate:
-    """One of this venue's dates that can still be changed."""
+    """One of this venue's own dates."""
     open_date = db.get(OpenDate, date_id)
     if open_date is None or user.venue is None or open_date.venue_id != user.venue.id:
         raise HTTPException(404)
@@ -145,36 +145,43 @@ def add_date(request: Request, db: DB, user: VenueUser, date: Field = "", notes:
     return redirect("/my/venue/dates")
 
 
-@router.get("/my/venue/dates/{date_id}")
-def edit_date_form(request: Request, db: DB, user: VenueUser, date_id: int):
-    open_date = own_date(db, user, date_id)
+def date_form_page(request: Request, open_date: OpenDate, back: str):
     if open_date.status in ("booked", "closed"):
         flash(request, "That date can't be changed any more.")
-        return redirect("/my/venue/dates")
+        return redirect(back)
     return render(
-        request, "date_form.html",
+        request, "date_form.html", back=back,
         date=open_date.date.isoformat(), notes=open_date.notes, errors=[], today=today(),
     )
+
+
+def save_date(request: Request, db: Session, open_date: OpenDate, date: str, notes: str, back: str):
+    if open_date.status in ("booked", "closed"):
+        flash(request, "That date can't be changed any more.")
+        return redirect(back)
+    notes = clean_text(notes)
+    parsed, errors = check_date(db, open_date.venue, date, notes, open_date)
+    if errors:
+        return render(
+            request, "date_form.html", 400,
+            back=back, date=date, notes=notes, errors=errors, today=today(),
+        )
+    open_date.date, open_date.notes = parsed, notes
+    db.commit()
+    flash(request, "Date saved.")
+    return redirect(back)
+
+
+@router.get("/my/venue/dates/{date_id}")
+def edit_date_form(request: Request, db: DB, user: VenueUser, date_id: int):
+    return date_form_page(request, own_date(db, user, date_id), "/my/venue/dates")
 
 
 @router.post("/my/venue/dates/{date_id}")
 def edit_date(
     request: Request, db: DB, user: VenueUser, date_id: int, date: Field = "", notes: Field = ""
 ):
-    open_date = own_date(db, user, date_id)
-    if open_date.status in ("booked", "closed"):
-        flash(request, "That date can't be changed any more.")
-        return redirect("/my/venue/dates")
-    notes = clean_text(notes)
-    parsed, errors = check_date(db, user.venue, date, notes, open_date)
-    if errors:
-        return render(
-            request, "date_form.html", 400, date=date, notes=notes, errors=errors, today=today()
-        )
-    open_date.date, open_date.notes = parsed, notes
-    db.commit()
-    flash(request, "Date saved.")
-    return redirect("/my/venue/dates")
+    return save_date(request, db, own_date(db, user, date_id), date, notes, "/my/venue/dates")
 
 
 @router.post("/my/venue/dates/{date_id}/remove")

@@ -21,5 +21,7 @@
   <p>Create a profile, then post the dates you have open.</p>
   <p><a class="button" href="/my/venue">Create your venue profile</a></p>
   {% endif %}
+{% else %}
+  <p class="actions"><a class="button" href="/admin">Profiles waiting for approval</a> <a class="button plain" href="/admin/profiles">All profiles</a> <a class="button plain" href="/admin/dates">Dates and shows</a></p>
 {% endif %}
 {% endblock %}

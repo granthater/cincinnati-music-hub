@@ -39,6 +39,14 @@ Choices the spec didn't settle, each with its reason.
 - **Requests from bands an admin removed are hidden from venues,** and they come back if the band is approved again.
 - **Status changes are conditional updates in the database,** so two people clicking at once can't book a date twice.
 
+## Milestone 5: Calendar and admin
+- **Weeks start on Monday,** which keeps a Friday-to-Sunday weekend together.
+- **Past shows are on the calendar in a folded section.** The spec says all confirmed shows, but upcoming ones matter most.
+- **Removing a profile hides it instead of deleting it.** The spec has a `removed` status. Its shows and open dates are hidden too, and come back if an admin approves it again.
+- **Removing a show declines the band's request and reopens the date,** so the venue can book someone else.
+- **Removing a booked date removes its show too.** The spec lets admins remove any open date.
+- **Admins can edit open dates.** The Users section says admins can "approve, edit, or remove anything". Shows can only be removed, since they just copy the accepted request.
+
 ## Suggested later
 - Password reset and email verification.
 - Limiting repeated login attempts.

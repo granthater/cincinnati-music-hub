@@ -101,3 +101,6 @@ button.link { background: none; border: 0; color: var(--blue); font-weight: 400;
   .rows > li { flex-wrap: wrap; }
   .rows > li > .fixed { flex-basis: 100%; padding-left: 4.6rem; }
 }
+.tabs { display: flex; flex-wrap: wrap; gap: .4rem 1.4rem; margin-bottom: 1.5rem; }
+details { margin-top: 2.5rem; }
+summary { font-weight: 600; cursor: pointer; }

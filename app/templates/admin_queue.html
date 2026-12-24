@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% from "_admin.html" import admin_nav, profile_rows %}
+{% block title %}Waiting for approval{% endblock %}
+{% block content %}
+{{ admin_nav() }}
+<h1>Waiting for approval</h1>
+{% if profiles %}{{ profile_rows(profiles) }}{% else %}<p>No profiles are waiting.</p>{% endif %}
+{% endblock %}

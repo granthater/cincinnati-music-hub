@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% from "_macros.html" import date_tile %}
+{% block title %}Show calendar{% endblock %}
+{% macro week_list(weeks) %}
+{% for monday, shows in weeks %}
+<section>
+  <h2>Week of {{ monday.strftime("%B") }} {{ monday.day }}, {{ monday.year }}</h2>
+  <ul class="rows">
+    {% for show in shows %}
+    <li>{{ date_tile(show.date) }}
+      <div>
+        <h3><a href="/bands/{{ show.band.id }}">{{ show.band.name }}</a> at <a href="/venues/{{ show.venue.id }}">{{ show.venue.name }}</a></h3>
+        <p class="muted">{{ show.date | long_date }}</p>
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endfor %}
+{% endmacro %}
+{% block content %}
+<h1>Show calendar</h1>
+{% if upcoming %}{{ week_list(upcoming) }}{% else %}<p>No upcoming shows yet.</p>{% endif %}
+{% if past %}
+<details>
+  <summary>Past shows</summary>
+  {{ week_list(past) }}
+</details>
+{% endif %}
+{% endblock %}

@@ -82,6 +82,11 @@ new file in `app/migrations/versions/`. A test fails if the models and migration
 - `/my/venue/requests` shows a venue its pending requests, to accept or decline.
 - Accepting books the date, creates the show, and declines every other pending request for that date.
 
+### 5. Calendar and admin (done)
+- `/calendar` shows every confirmed show, grouped by week, with links to the band and venue.
+- `/admin` is the queue of profiles waiting for approval. Admins approve, edit, or remove them.
+- `/admin/profiles` lists every profile, so admins can also change approved ones or restore removed ones.
+- `/admin/dates` lets admins edit or remove open dates and remove shows.
+
 ### What's left
-- 5: calendar and admin
 - 6: email and deployment

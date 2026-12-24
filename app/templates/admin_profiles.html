@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% from "_admin.html" import admin_nav, profile_rows %}
+{% block title %}All profiles{% endblock %}
+{% block content %}
+{{ admin_nav() }}
+<h1>All profiles</h1>
+{% if profiles %}{{ profile_rows(profiles) }}{% else %}<p>No profiles yet.</p>{% endif %}
+{% endblock %}

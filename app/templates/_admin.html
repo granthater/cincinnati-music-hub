@@ -1,0 +1,25 @@
+{% macro admin_nav() %}
+<nav class="tabs" aria-label="Admin">
+  <a href="/admin">Waiting for approval</a>
+  <a href="/admin/profiles">All profiles</a>
+  <a href="/admin/dates">Dates and shows</a>
+</nav>
+{% endmacro %}
+
+{% macro profile_rows(profiles) %}
+<ul class="rows">
+  {% for kind, profile in profiles %}
+  <li>
+    <div>
+      <h3><a href="/{{ kind }}/{{ profile.id }}">{{ profile.name }}</a> <span class="badge {{ profile.status }}">{{ profile.status }}</span></h3>
+      <p class="muted">{{ "Band" if kind == "bands" else "Venue" }} · {{ profile.user.email }}</p>
+    </div>
+    <div class="actions fixed">
+      {% if profile.status != "approved" %}<form method="post" action="/admin/{{ kind }}/{{ profile.id }}/approve"><button class="small">Approve</button></form>{% endif %}
+      <a class="button plain small" href="/admin/{{ kind }}/{{ profile.id }}/edit">Edit</a>
+      {% if profile.status != "removed" %}<form method="post" action="/admin/{{ kind }}/{{ profile.id }}/remove"><button class="danger small">Remove</button></form>{% endif %}
+    </div>
+  </li>
+  {% endfor %}
+</ul>
+{% endmacro %}

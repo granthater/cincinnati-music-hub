@@ -113,3 +113,27 @@ def close_date(db: Session, open_date: OpenDate) -> list[ShowRequest]:
     if not _move(db, OpenDate, open_date.id, AVAILABLE, "closed"):
         raise BookingError("That date has a confirmed show or is already closed.")
     return _decline_pending(db, open_date)
+
+
+def _cancel_show(db: Session, show: Show) -> list[ShowRequest]:
+    request = show.request
+    db.delete(show)
+    return [request] if _move(db, ShowRequest, request.id, ("accepted",), "declined") else []
+
+
+def remove_show(db: Session, show: Show) -> list[ShowRequest]:
+    """Admin only: cancel a show and put its date back up for requests."""
+    open_date_id = show.request.open_date_id
+    told = _cancel_show(db, show)
+    _move(db, OpenDate, open_date_id, ("booked",), "open")
+    return told
+
+
+def remove_date(db: Session, open_date: OpenDate) -> list[ShowRequest]:
+    """Admin only: take a date down even if a show is booked on it."""
+    if not _move(db, OpenDate, open_date.id, ("booked",), "closed"):
+        return close_date(db, open_date)
+    shows = db.scalars(
+        select(Show).join(Show.request).where(ShowRequest.open_date_id == open_date.id)
+    ).all()
+    return [request for show in shows for request in _cancel_show(db, show)]

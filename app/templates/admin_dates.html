@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% from "_admin.html" import admin_nav %}
+{% from "_macros.html" import date_tile %}
+{% block title %}Dates and shows{% endblock %}
+{% block content %}
+{{ admin_nav() }}
+<h1>Dates and shows</h1>
+<h2>Confirmed shows</h2>
+{% if shows %}
+<p>Removing a show declines the band's request and reopens the date.</p>
+<ul class="rows">
+  {% for show in shows %}
+  <li>{{ date_tile(show.date) }}
+    <div>
+      <h3><a href="/bands/{{ show.band.id }}">{{ show.band.name }}</a> at <a href="/venues/{{ show.venue.id }}">{{ show.venue.name }}</a></h3>
+      <p class="muted">{{ show.date | long_date }}</p>
+    </div>
+    <div class="actions fixed">
+      <form method="post" action="/admin/shows/{{ show.id }}/remove"><button class="danger small">Remove show</button></form>
+      <form method="post" action="/admin/open-dates/{{ show.request.open_date_id }}/remove"><button class="danger small">Remove show and date</button></form>
+    </div>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<p>No confirmed shows.</p>
+{% endif %}
+<h2>Open dates</h2>
+{% if dates %}
+<p>Removing a date declines any pending requests for it.</p>
+<ul class="rows">
+  {% for item in dates %}
+  <li>{{ date_tile(item.date) }}
+    <div>
+      <h3><a href="/venues/{{ item.venue.id }}">{{ item.venue.name }}</a> <span class="badge {{ item.status }}">{{ item.status }}</span></h3>
+      <p class="muted">{{ item.date | long_date }}</p>
+      {% if item.notes %}<p class="long-text">{{ item.notes }}</p>{% endif %}
+    </div>
+    <div class="actions fixed">
+      <a class="button plain small" href="/admin/open-dates/{{ item.id }}/edit">Edit</a>
+      <form method="post" action="/admin/open-dates/{{ item.id }}/remove"><button class="danger small">Remove</button></form>
+    </div>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<p>No upcoming open dates.</p>
+{% endif %}
+{% endblock %}

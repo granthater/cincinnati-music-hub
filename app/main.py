@@ -10,7 +10,7 @@ from starlette.middleware.sessions import SessionMiddleware
 
 from app.config import settings
 from app.db import run_migrations
-from app.routes import auth, bands, home, requests, venues
+from app.routes import admin, auth, bands, calendar, home, requests, venues
 from app.web import LoginRequired, flash, load_user, redirect, render
 
 
@@ -38,7 +38,7 @@ app.add_middleware(
 )
 app.mount("/static", StaticFiles(directory=Path(__file__).parent / "static"), name="static")
 
-for module in (home, auth, bands, venues, requests):
+for module in (home, auth, bands, venues, requests, calendar, admin):
     app.include_router(module.router)
 
 
