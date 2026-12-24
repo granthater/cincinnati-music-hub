@@ -1,10 +1,10 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Form, HTTPException, Request
+from fastapi import APIRouter, BackgroundTasks, Form, HTTPException, Request
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app import booking
+from app import booking, mail, notifications
 from app.booking import BookingError
 from app.forms import check_length, clean_text
 from app.models import OpenDate, ShowRequest, User
@@ -38,7 +38,13 @@ def request_form(request: Request, db: DB, user: BandUser, date_id: int):
 
 @router.post("/open-dates/{date_id}/request")
 def send_request(
-    request: Request, db: DB, user: BandUser, date_id: int, message: Field = "", songs: Field = ""
+    request: Request,
+    db: DB,
+    user: BandUser,
+    background: BackgroundTasks,
+    date_id: int,
+    message: Field = "",
+    songs: Field = "",
 ):
     open_date = find_open_date(db, date_id)
     if user.band is None:
@@ -49,8 +55,9 @@ def send_request(
     if not errors:
         full_message = f"{message}\n\nSongs or link: {songs}" if songs else message
         try:
-            booking.request_date(db, user.band, open_date, full_message)
+            show_request = booking.request_date(db, user.band, open_date, full_message)
             db.commit()
+            background.add_task(mail.send, notifications.request_received(show_request))
             flash(request, f"Request sent to {open_date.venue.name}.")
             return redirect("/my/requests")
         except BookingError as error:
@@ -98,13 +105,23 @@ def venue_requests(request: Request, db: DB, user: VenueUser):
     return render(request, "venue_requests.html", requests=requests)
 
 
-def answer(request: Request, db: Session, user: User, request_id: int, action, message: str):
+def answer(
+    request: Request,
+    db: Session,
+    user: User,
+    background: BackgroundTasks,
+    request_id: int,
+    action,
+    message: str,
+):
     show_request = db.get(ShowRequest, request_id)
     if show_request is None or show_request.open_date.venue.user_id != user.id:
         raise HTTPException(404)
     try:
-        action(db, show_request)
+        settled = action(db, show_request)
         db.commit()
+        for item in settled:
+            background.add_task(mail.send, notifications.request_answered(item))
         flash(request, message.format(band=show_request.band.name))
     except BookingError as error:
         db.rollback()
@@ -113,10 +130,16 @@ def answer(request: Request, db: Session, user: User, request_id: int, action, m
 
 
 @router.post("/requests/{request_id}/accept")
-def accept(request: Request, db: DB, user: VenueUser, request_id: int):
-    return answer(request, db, user, request_id, booking.accept, "Show booked with {band}.")
+def accept(
+    request: Request, db: DB, user: VenueUser, background: BackgroundTasks, request_id: int
+):
+    message = "Show booked with {band}."
+    return answer(request, db, user, background, request_id, booking.accept, message)
 
 
 @router.post("/requests/{request_id}/decline")
-def decline(request: Request, db: DB, user: VenueUser, request_id: int):
-    return answer(request, db, user, request_id, booking.decline, "Declined {band}.")
+def decline(
+    request: Request, db: DB, user: VenueUser, background: BackgroundTasks, request_id: int
+):
+    message = "Declined {band}."
+    return answer(request, db, user, background, request_id, booking.decline, message)

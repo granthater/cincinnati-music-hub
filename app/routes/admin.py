@@ -1,10 +1,10 @@
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, Form, HTTPException, Request
+from fastapi import APIRouter, BackgroundTasks, Form, HTTPException, Request
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app import booking
+from app import booking, mail, notifications
 from app.booking import BookingError
 from app.forms import BandForm, VenueForm
 from app.models import BandProfile, OpenDate, Show, VenueProfile
@@ -115,19 +115,32 @@ def edit_date(
 
 
 @router.post("/open-dates/{date_id}/remove")
-def remove_date(request: Request, db: DB, _: AdminUser, date_id: int):
-    return take_down(request, db, booking.remove_date, find(db, OpenDate, date_id), "Date removed.")
+def remove_date(
+    request: Request, db: DB, _: AdminUser, background: BackgroundTasks, date_id: int
+):
+    open_date = find(db, OpenDate, date_id)
+    booked = open_date.status == "booked"
+    tell = notifications.show_cancelled if booked else notifications.request_answered
+    return take_down(request, db, background, booking.remove_date, open_date, tell, "Date removed.")
 
 
 @router.post("/shows/{show_id}/remove")
-def remove_show(request: Request, db: DB, _: AdminUser, show_id: int):
-    return take_down(request, db, booking.remove_show, find(db, Show, show_id), "Show removed.")
+def remove_show(
+    request: Request, db: DB, _: AdminUser, background: BackgroundTasks, show_id: int
+):
+    show, tell = find(db, Show, show_id), notifications.show_cancelled
+    return take_down(request, db, background, booking.remove_show, show, tell, "Show removed.")
 
 
-def take_down(request: Request, db: Session, action, row, message: str):
+def take_down(
+    request: Request, db: Session, background: BackgroundTasks, action, row, tell, message: str
+):
+    """Run a removal, then email each affected band the message built by `tell`."""
     try:
-        action(db, row)
+        declined = action(db, row)
         db.commit()
+        for item in declined:
+            background.add_task(mail.send, tell(item))
         flash(request, message)
     except BookingError as error:
         db.rollback()

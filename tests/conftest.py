@@ -11,7 +11,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
-from app import security
+from app import mail, security
 from app.db import Base, get_db, make_engine
 from app.main import app
 from app.models import User
@@ -22,6 +22,19 @@ PASSWORD = "correct-horse"
 @pytest.fixture(autouse=True)
 def fast_hashing(monkeypatch):
     monkeypatch.setattr(security, "BCRYPT_ROUNDS", 4)
+
+
+@pytest.fixture(autouse=True)
+def outbox(monkeypatch):
+    """Collects the emails a test causes, instead of writing them to the log file."""
+    sent = []
+
+    class Collector:
+        def deliver(self, message):
+            sent.append(message)
+
+    monkeypatch.setattr(mail, "backend", Collector())
+    return sent
 
 
 @pytest.fixture

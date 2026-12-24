@@ -47,6 +47,18 @@ Choices the spec didn't settle, each with its reason.
 - **Removing a booked date removes its show too.** The spec lets admins remove any open date.
 - **Admins can edit open dates.** The Users section says admins can "approve, edit, or remove anything". Shows can only be removed, since they just copy the accepted request.
 
+## Milestone 6: Email and deployment
+- **`EMAIL_BACKEND` holds the whole mail setup as one value,** either `log` or an `smtp://` URL. This keeps to the spec's three variables and uses no outside service or extra package.
+- **SMTP always uses TLS,** so the mail password and messages aren't sent in the clear.
+- **The email log masks every address, including ones typed into messages.** The working agreement says never to log email contents with real addresses.
+- **Emails go out after the page responds, and a failure is logged without undoing anything.** A mail outage shouldn't cancel a booking.
+- **Bands are emailed for every way a request ends up accepted or declined,** including auto-declines, a removed date, and a show an admin removed.
+- **Emails say "log in" instead of linking.** The app has no setting for its public address, and trusting the one in the request would let someone forge links.
+- **The container runs one process as a non-root user.** The app migrates on startup, and one process avoids two migrating at once.
+
 ## Suggested later
 - Password reset and email verification.
 - Limiting repeated login attempts.
+- A public address setting, so emails can link straight to a request.
+- A way for venues and bands to cancel a confirmed show themselves. Only admins can now.
+- Splitting long lists into pages.

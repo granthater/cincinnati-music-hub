@@ -36,8 +36,12 @@ def get_db():
         yield session
 
 
-def run_migrations(url: str = settings.database_url) -> None:
+def migration_config(url: str) -> Config:
     config = Config()
     config.set_main_option("script_location", str(Path(__file__).parent / "migrations"))
     config.attributes["url"] = url
-    command.upgrade(config, "head")
+    return config
+
+
+def run_migrations(url: str = settings.database_url) -> None:
+    command.upgrade(migration_config(url), "head")

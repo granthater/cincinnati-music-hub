@@ -1,10 +1,10 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Form, HTTPException, Request
+from fastapi import APIRouter, BackgroundTasks, Form, HTTPException, Request
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app import booking
+from app import booking, mail, notifications
 from app.booking import BookingError
 from app.forms import MAX_TEXT_LENGTH, VenueForm, check_length, clean_text, parse_date
 from app.listings import approved_venues, available_dates
@@ -185,11 +185,15 @@ def edit_date(
 
 
 @router.post("/my/venue/dates/{date_id}/remove")
-def remove_date(request: Request, db: DB, user: VenueUser, date_id: int):
+def remove_date(
+    request: Request, db: DB, user: VenueUser, background: BackgroundTasks, date_id: int
+):
     open_date = own_date(db, user, date_id)
     try:
-        booking.close_date(db, open_date)
+        declined = booking.close_date(db, open_date)
         db.commit()
+        for item in declined:
+            background.add_task(mail.send, notifications.request_answered(item))
         flash(request, "Date removed.")
     except BookingError as error:
         db.rollback()

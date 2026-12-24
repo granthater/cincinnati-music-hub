@@ -51,8 +51,42 @@ Tests use an in-memory database and never touch `musichub.db`.
 | --- | --- | --- |
 | `SECRET_KEY` | a fixed development key | Signs session cookies. At least 32 random characters in production. |
 | `DATABASE_URL` | `sqlite:///./musichub.db` | SQLite or Postgres URL. |
-| `EMAIL_BACKEND` | `log` | How email is sent. Used from milestone 6. |
+| `EMAIL_BACKEND` | `log` | `log`, or an SMTP URL. See below. |
 | `APP_ENV` | `development` | Set to `production` to require the three above and send cookies over HTTPS only. |
+
+### Email
+
+- `log` sends nothing. It writes each message to `logs/email.log` with addresses masked.
+- `smtp://user:password@host:587?from=you@example.com` sends through a mail server using STARTTLS.
+- `smtps://user:password@host:465?from=you@example.com` does the same over TLS from the start.
+
+If the username or password contains characters like `@`, `/`, or `:`, percent-encode them (`@` is
+`%40`).
+
+## Deployment
+
+Build the image, then run it with your settings:
+
+```
+docker build -t cincinnati-music-hub .
+docker run -p 8000:8000 --env-file .env cincinnati-music-hub
+```
+
+The `.env` file (never commit it) looks like this:
+
+```
+SECRET_KEY=<output of: python -c "import secrets; print(secrets.token_urlsafe(48))">
+DATABASE_URL=postgresql://user:password@host:5432/musichub
+EMAIL_BACKEND=smtp://user:password@host:587?from=shows@example.com
+```
+
+- The image sets `APP_ENV=production`, so it won't start if one of these is missing.
+- Put it behind something that provides HTTPS, such as your host's proxy. Login cookies are only
+  sent over HTTPS.
+- To use SQLite instead of Postgres, set `DATABASE_URL=sqlite:////srv/data/musichub.db` and add
+  `-v musichub-data:/srv/data` so the data outlives the container.
+- Run one container at a time. It updates the database tables when it starts.
+- Sign up, then follow "Making an admin" above to create the first admin.
 
 ## Changing the database
 
@@ -88,5 +122,10 @@ new file in `app/migrations/versions/`. A test fails if the models and migration
 - `/admin/profiles` lists every profile, so admins can also change approved ones or restore removed ones.
 - `/admin/dates` lets admins edit or remove open dates and remove shows.
 
+### 6. Email and deployment (done)
+- A venue gets an email when a band requests a date. A band gets one when its request is accepted or declined.
+- `EMAIL_BACKEND` chooses between a log file and an SMTP server.
+- A Dockerfile, and a production mode that refuses to start with missing settings.
+
 ### What's left
-- 6: email and deployment
+All six milestones are done. Ideas for later are at the end of [DECISIONS.md](DECISIONS.md).
