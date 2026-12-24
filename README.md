@@ -127,5 +127,10 @@ new file in `app/migrations/versions/`. A test fails if the models and migration
 - `EMAIL_BACKEND` chooses between a log file and an SMTP server.
 - A Dockerfile, and a production mode that refuses to start with missing settings.
 
+### 7. Matching and show pages (done)
+- Open dates have optional genres wanted, pay, set length, start time, and age limit, alongside the notes.
+- `/my/fits` shows a band the open dates that suit it. Venues get a "Good fits" button on each open date. Every suggestion says why it's there.
+- Each confirmed show has a public page at `/shows/<id>`, with a preview when its link is posted. It's linked from the calendar, the band's page, and the band's requests.
+
 ### What's left
-All six milestones are done. Ideas for later are at the end of [DECISIONS.md](DECISIONS.md).
+All seven milestones are done. Ideas for later are at the end of [DECISIONS.md](DECISIONS.md).

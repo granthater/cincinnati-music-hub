@@ -1,5 +1,5 @@
 """Fill a development database with fake data: python -m app.seed"""
-from datetime import timedelta
+from datetime import time, timedelta
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -26,18 +26,18 @@ BANDS = [
     ("Night Bus 17", "electronic", "Cincinnati", "collab", "Analog synths and drum machines."),
 ]
 
-# (venue number, days from today, notes)
+# (venue number, days from today, details)
 OPEN_DATES = [
-    (0, 7, "Punk or garage preferred. Door split."),
-    (0, 14, "All genres. $200 flat."),
-    (0, 28, "Three-band bill, door split."),
-    (0, 35, ""),
-    (1, 9, "Acoustic or folk. $150 plus tips."),
-    (1, 16, "Any genre, two sets."),
-    (1, 23, "Americana night."),
-    (2, 21, "Full production. 70/30 door split."),
-    (2, 42, "Soul, funk, or R&B."),
-    (2, 56, "Electronic night. Capacity 450."),
+    (0, 7, {"genres": "punk,garage", "pay_type": "door", "start_time": time(21), "ages": "21+"}),
+    (0, 14, {"pay_type": "flat", "pay_amount": 200, "set_minutes": 60, "notes": "All genres."}),
+    (0, 28, {"genres": "rock,indie", "pay_type": "door", "pay_amount": 60, "start_time": time(20)}),
+    (0, 35, {}),
+    (1, 9, {"genres": "folk", "pay_type": "flat", "pay_amount": 150, "notes": "Plus tips."}),
+    (1, 16, {"pay_type": "tips", "set_minutes": 90, "ages": "all ages"}),
+    (1, 23, {"genres": "americana,folk", "start_time": time(19, 30), "notes": "Americana night."}),
+    (2, 21, {"pay_type": "door", "pay_amount": 70, "notes": "Full production."}),
+    (2, 42, {"genres": "soul,funk,r&b", "pay_type": "flat", "pay_amount": 500, "ages": "18+"}),
+    (2, 56, {"genres": "electronic", "start_time": time(22), "ages": "18+"}),
 ]
 
 
@@ -68,8 +68,8 @@ def seed(db: Session) -> bool:
         for n, (name, genres, city, looking_for, bio) in enumerate(BANDS, start=1)
     ]
     dates = [
-        OpenDate(venue=venues[v], date=today() + timedelta(days=days), notes=notes)
-        for v, days, notes in OPEN_DATES
+        OpenDate(venue=venues[v], date=today() + timedelta(days=days), **details)
+        for v, days, details in OPEN_DATES
     ]
     db.add_all(venues + bands + dates)
     db.commit()

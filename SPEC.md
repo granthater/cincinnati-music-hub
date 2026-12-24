@@ -13,7 +13,8 @@ bands promote their music, venues post open dates, and bands request shows.
 ## Core Concepts
 - **Profile**: a band or venue page with name, bio, genre tags, city, links, and photo URL.
 - **Looking-for tag**: a band can mark itself as "booking shows," "needs drummer," "needs bassist," "recording," or "collab."
-- **Open date**: a date a venue has available, with optional notes (genre preference, pay or door split, capacity).
+- **Open date**: a date a venue has available, with optional genres wanted, pay, set length, start time, age limit, and notes.
+- **Good fit**: an open date and a band that suit each other, with the reason shown.
 - **Show request**: a band asks a venue for a specific open date, with a short message and a set of songs or a link.
 - **Show**: a confirmed request, appearing on the calendar.
 
@@ -21,7 +22,7 @@ bands promote their music, venues post open dates, and bands request shows.
 - `users`: id, email, password_hash, role (band | venue | admin), created_at
 - `band_profiles`: id, user_id, name, bio, genres (comma-separated), city, links (JSON), photo_url, looking_for (comma-separated), status (pending | approved | removed)
 - `venue_profiles`: id, user_id, name, address, capacity, bio, links (JSON), status (pending | approved | removed)
-- `open_dates`: id, venue_id, date, notes, status (open | requested | booked | closed)
+- `open_dates`: id, venue_id, date, genres (comma-separated), pay_type (flat | door | tips, or blank), pay_amount (dollars, or percent of the door), set_minutes, start_time, ages (all ages | 18+ | 21+, or blank), notes, status (open | requested | booked | closed)
 - `show_requests`: id, band_id, open_date_id, message, status (pending | accepted | declined | withdrawn), created_at
 - `shows`: id, show_request_id, date, venue_id, band_id
 
@@ -70,6 +71,13 @@ bands promote their music, venues post open dates, and bands request shows.
 - Configuration comes from environment variables: `SECRET_KEY`, `DATABASE_URL`, `EMAIL_BACKEND`.
 - README explains local setup, running tests, and deployment.
 
+### 9. Matching and show pages
+- Venues can fill in genres wanted, pay, set length, start time, and age limit for each open date. All are optional.
+- A band sees a "Good fits" list of open dates that share a genre with it, or are open to any genre, on nights it has no show.
+- A venue sees a "Good fits" list for each open date: approved bands marked "booking shows" that share a genre and have no show that night.
+- Each suggestion shows its reason. Order never depends on popularity.
+- Every confirmed show has a public page that previews well when its link is shared.
+
 ## Non-Goals (for this build)
 - Payments or ticketing
 - Real-time chat
@@ -94,6 +102,7 @@ Build in this order. Each milestone must end with passing tests, a working brows
 4. **Show requests**: band requests a date, venue accepts or declines, auto-decline of competing requests, withdraw flow.
 5. **Calendar and admin**: public show calendar, admin moderation queue, edit and remove actions.
 6. **Email and deployment**: pluggable email backend, notification triggers, Dockerfile, production config.
+7. **Matching and show pages**: structured open dates, "Good fits" for bands and venues, a shareable page for each show.
 
 ## Definition of Done (every milestone)
 - All tests for the milestone pass, and no earlier tests break.

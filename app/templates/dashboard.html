@@ -8,7 +8,7 @@
 {% if user.role == "band" %}
   {% if user.band %}
   {{ status_note(user.band) }}
-  <p class="actions"><a class="button" href="/find-a-show">Find a show</a> <a class="button plain" href="/my/requests">Your requests</a> <a class="button plain" href="/bands/{{ user.band.id }}">View your profile</a> <a class="button plain" href="/my/band">Edit profile</a></p>
+  <p class="actions"><a class="button" href="/my/fits">Good fits</a> <a class="button plain" href="/find-a-show">Find a show</a> <a class="button plain" href="/my/requests">Your requests</a> <a class="button plain" href="/bands/{{ user.band.id }}">View your profile</a> <a class="button plain" href="/my/band">Edit profile</a></p>
   {% else %}
   <p>Create a profile so venues and other musicians can find you.</p>
   <p><a class="button" href="/my/band">Create your band profile</a></p>

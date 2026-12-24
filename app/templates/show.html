@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% from "_macros.html" import tags %}
+{% set band, venue, open_date = show.band, show.venue, show.request.open_date %}
+{% set heading = band.name ~ " at " ~ venue.name %}
+{% set when = show.date | long_date ~ (", " ~ open_date.start_time | clock if open_date.start_time else "") %}
+{% block title %}{{ heading }}{% endblock %}
+{% block head %}
+{% set summary = [when, venue.address, band.genre_list | join(", "), open_date.ages] | select | join(" · ") %}
+<meta name="description" content="{{ summary }}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Cincinnati Music Hub">
+<meta property="og:title" content="{{ heading }}">
+<meta property="og:description" content="{{ summary }}">
+{% if band.photo_url %}<meta property="og:image" content="{{ band.photo_url }}">
+<meta property="og:image:alt" content="{{ band.name }}">{% endif %}
+<meta name="twitter:card" content="{{ "summary_large_image" if band.photo_url else "summary" }}">
+{% endblock %}
+{% block content %}
+{% if show.date < today %}<p class="status-note">This show has already happened.</p>{% endif %}
+{% if band.photo_url %}<img class="photo" src="{{ band.photo_url }}" alt="{{ band.name }}" referrerpolicy="no-referrer">{% endif %}
+<h1><a href="/bands/{{ band.id }}">{{ band.name }}</a> at <a href="/venues/{{ venue.id }}">{{ venue.name }}</a></h1>
+<p class="when">{{ when }}</p>
+{% if venue.address %}<p>{{ venue.address }}</p>{% endif %}
+{% if open_date.ages %}<p>{{ open_date.ages | capitalize }}</p>{% endif %}
+{{ tags(band.genre_list) }}
+{% if band.bio %}
+<h2>About {{ band.name }}</h2>
+<p class="long-text">{{ band.bio }}</p>
+{% endif %}
+{% if band.links %}
+<h2>Hear {{ band.name }}</h2>
+<ul class="plain-list">
+  {% for link in band.links %}<li><a href="{{ link }}" rel="nofollow ugc noopener">{{ link }}</a></li>{% endfor %}
+</ul>
+{% endif %}
+<h2>Spread the word</h2>
+<p>Copy this page's address and post it anywhere. The band, venue, and date appear in the preview.</p>
+<p><a href="/calendar">See all shows</a></p>
+{% endblock %}

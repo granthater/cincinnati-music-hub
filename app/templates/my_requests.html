@@ -12,6 +12,7 @@
       <h3>{% if venue.status == "approved" %}<a href="/venues/{{ venue.id }}">{{ venue.name }}</a>{% else %}{{ venue.name }}{% endif %}
         <span class="badge {{ item.status }}">{{ item.status }}</span></h3>
       <p class="muted">{{ item.open_date.date | long_date }}</p>
+      {% if item.show %}<p><a href="/shows/{{ item.show.id }}">Show page to share</a></p>{% endif %}
       <p class="long-text">{{ item.message }}</p>
     </div>
     {% if item.status == "pending" %}

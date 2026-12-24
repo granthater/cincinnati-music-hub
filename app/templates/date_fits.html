@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% from "_macros.html" import date_details, tags %}
+{% block title %}Good fits{% endblock %}
+{% block content %}
+<h1>Good fits for {{ open_date.date | long_date }}</h1>
+{{ date_details(open_date) }}
+<p>Bands that are booking shows, match the genres you want, and have no show that night. Bands that already asked are in <a href="/my/venue/requests">your requests</a>.</p>
+{% if fits %}
+<ul class="cards">
+  {% for fit in fits %}
+  <li>
+    <h2><a href="/bands/{{ fit.band.id }}">{{ fit.band.name }}</a></h2>
+    {% if fit.band.city %}<p class="muted">{{ fit.band.city }}</p>{% endif %}
+    {{ tags(fit.band.genre_list) }}
+    <p class="reason">{{ fit.reason }}</p>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<p>No bands match right now. <a href="/bands">Browse every band</a></p>
+{% endif %}
+<p><a href="/my/venue/dates">Back to open dates</a></p>
+{% endblock %}

@@ -56,9 +56,27 @@ Choices the spec didn't settle, each with its reason.
 - **Emails say "log in" instead of linking.** The app has no setting for its public address, and trusting the one in the request would let someone forge links.
 - **The container runs one process as a non-root user.** The app migrates on startup, and one process avoids two migrating at once.
 
+## Milestone 7: Matching and show pages
+- **Every new detail is optional, and no genres means any genre.** Dates posted before this change keep working without edits.
+- **One amount column covers both kinds of pay:** dollars for a flat fee, the band's percent for a door split.
+- **Genres match on whole tags, ignoring hyphens.** "hip-hop" matches "hip hop", but "punk rock" doesn't match "punk". The date form lists genres bands already use, so venues can pick the same words.
+- **More shared genres rank first, then the soonest date or the band's name.** Nothing ranks by popularity, so new bands aren't buried.
+- **A band that ever asked for a date isn't suggested for it,** even if it was declined or withdrew. It can still ask again from Find a Show.
+- **Only bands marked "booking shows" are suggested to venues.** Any band can see its own good fits, with a reminder to turn that on.
+- **Show pages leave out pay and notes.** They're for fans, and the deal is between the band and venue.
+- **The share preview uses the band's photo, or is text only without one.** A site-wide fallback image would need a public address setting.
+- **Sharing means copying the page's address.** Share buttons would need scripts or outside services.
+- **Upgrades add columns without rebuilding the table,** because SQLite can't rebuild one that show requests point at.
+
 ## Suggested later
 - Password reset and email verification.
 - Limiting repeated login attempts.
 - A public address setting, so emails can link straight to a request.
 - A way for venues and bands to cancel a confirmed show themselves. Only admins can now.
 - Splitting long lists into pages.
+- Venues inviting bands to a date, instead of only waiting for requests.
+- Several bands on one bill, with headliner and opener slots.
+- Ticket price on show pages, and genre and "this weekend" filters on the calendar.
+- A featured song or video at the top of band pages.
+- A weekly email of local shows.
+- Letting a venue add a start time after a date is booked.

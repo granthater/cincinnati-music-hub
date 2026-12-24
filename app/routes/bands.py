@@ -4,6 +4,7 @@ from fastapi import APIRouter, Form, HTTPException, Request
 
 from app.forms import BandForm, clean_line
 from app.listings import approved_bands, confirmed_shows, genres_in_use
+from app.matching import dates_for_band
 from app.models import LOOKING_FOR, BandProfile, Show
 from app.web import DB, BandUser, can_view, flash, redirect, render, today
 
@@ -67,3 +68,10 @@ def save(request: Request, db: DB, user: BandUser, form: Annotated[BandForm, For
     db.commit()
     flash(request, "Profile saved.")
     return redirect(f"/bands/{band.id}")
+
+
+@router.get("/my/fits")
+def good_fits(request: Request, db: DB, user: BandUser):
+    fits = dates_for_band(db, user.band) if user.band else []
+    reasons = {fit.open_date.id: fit.reason for fit in fits}
+    return render(request, "my_fits.html", band=user.band, fits=fits, reasons=reasons)

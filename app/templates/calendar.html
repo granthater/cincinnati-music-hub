@@ -10,7 +10,8 @@
     <li>{{ date_tile(show.date) }}
       <div>
         <h3><a href="/bands/{{ show.band.id }}">{{ show.band.name }}</a> at <a href="/venues/{{ show.venue.id }}">{{ show.venue.name }}</a></h3>
-        <p class="muted">{{ show.date | long_date }}</p>
+        <p class="muted">{{ show.date | long_date }}{% if show.request.open_date.start_time %}, {{ show.request.open_date.start_time | clock }}{% endif %}</p>
+        <p><a href="/shows/{{ show.id }}">Show details</a></p>
       </div>
     </li>
     {% endfor %}

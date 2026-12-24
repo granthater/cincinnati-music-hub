@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% from "_admin.html" import admin_nav %}
-{% from "_macros.html" import date_tile %}
+{% from "_macros.html" import date_details, date_tile %}
 {% block title %}Dates and shows{% endblock %}
 {% block content %}
 {{ admin_nav() }}
@@ -34,7 +34,7 @@
     <div>
       <h3><a href="/venues/{{ item.venue.id }}">{{ item.venue.name }}</a> <span class="badge {{ item.status }}">{{ item.status }}</span></h3>
       <p class="muted">{{ item.date | long_date }}</p>
-      {% if item.notes %}<p class="long-text">{{ item.notes }}</p>{% endif %}
+      {{ date_details(item) }}
     </div>
     <div class="actions fixed">
       <a class="button plain small" href="/admin/open-dates/{{ item.id }}/edit">Edit</a>

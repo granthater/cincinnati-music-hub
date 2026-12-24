@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_macros.html" import date_fields, date_tile, error_list, status_note %}
+{% from "_macros.html" import date_details, date_fields, date_tile, error_list, status_note %}
 {% block title %}Open dates{% endblock %}
 {% block content %}
 {{ status_note(venue) }}
@@ -10,10 +10,11 @@
   <li>{{ date_tile(item.date) }}
     <div>
       <h3>{{ item.date | long_date }} <span class="badge {{ item.status }}">{{ item.status }}</span></h3>
-      {% if item.notes %}<p class="long-text">{{ item.notes }}</p>{% endif %}
+      {{ date_details(item) }}
     </div>
     {% if item.status != "booked" %}
     <div class="actions fixed">
+      <a class="button small" href="/my/venue/dates/{{ item.id }}/fits">Good fits</a>
       <a class="button plain small" href="/my/venue/dates/{{ item.id }}">Edit</a>
       <form method="post" action="/my/venue/dates/{{ item.id }}/remove"><button class="danger small">Remove</button></form>
     </div>
@@ -27,7 +28,7 @@
 <h2>Add a date</h2>
 {{ error_list(errors) }}
 <form method="post" class="stack narrow">
-  {{ date_fields(date, notes, today) }}
+  {{ date_fields(form, today, ages, pay_types, genres_in_use) }}
   <button>Add date</button>
 </form>
 {% endblock %}

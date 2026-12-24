@@ -1,10 +1,10 @@
 """Cleaning and checking what people type into profile forms."""
-from datetime import date
+from datetime import date, datetime, time
 from urllib.parse import urlsplit
 
 from pydantic import BaseModel
 
-from app.models import LOOKING_FOR, BandProfile, VenueProfile
+from app.models import AGES, LOOKING_FOR, PAY_TYPES, BandProfile, OpenDate, VenueProfile
 
 MAX_LINKS = 10
 MAX_URL_LENGTH = 500
@@ -56,6 +56,20 @@ def check_links(links: list[str]) -> list[str]:
     if any(not is_web_url(link) or len(link) > MAX_URL_LENGTH for link in links):
         errors.append("Links must be full web addresses starting with http:// or https://, one per line.")
     return errors
+
+
+def parse_number(label: str, value: str, highest: int) -> tuple[int | None, list[str]]:
+    """A whole number from 1 to `highest`, or None if left blank, plus any problem."""
+    value = clean_line(value)
+    if not value:
+        return None, []
+    try:
+        number = int(value)
+    except ValueError:
+        number = 0
+    if 1 <= number <= highest:
+        return number, []
+    return None, [f"{label} must be a whole number from 1 to {highest:,}, or blank."]
 
 
 class BandForm(BaseModel):
@@ -134,14 +148,8 @@ class VenueForm(BaseModel):
             + check_length("Bio", bio, MAX_TEXT_LENGTH)
             + check_links(links)
         )
-        capacity = None
-        if capacity_text:
-            try:
-                capacity = int(capacity_text)
-            except ValueError:
-                capacity = 0
-            if not 1 <= capacity <= MAX_CAPACITY:
-                errors.append(f"Capacity must be a whole number from 1 to {MAX_CAPACITY:,}, or blank.")
+        capacity, problems = parse_number("Capacity", capacity_text, MAX_CAPACITY)
+        errors += problems
         if errors:
             return errors
         venue.name, venue.address, venue.capacity = name, address, capacity
@@ -154,3 +162,69 @@ def parse_date(value: str) -> date | None:
         return date.fromisoformat(value.strip())
     except ValueError:
         return None
+
+
+def parse_time(value: str) -> time | None:
+    try:
+        return datetime.strptime(value.strip(), "%H:%M").time()
+    except ValueError:
+        return None
+
+
+class DateForm(BaseModel):
+    date: str = ""
+    genres: str = ""
+    pay_type: str = ""
+    pay_amount: str = ""
+    set_minutes: str = ""
+    start_time: str = ""
+    ages: str = ""
+    notes: str = ""
+
+    @classmethod
+    def from_open_date(cls, open_date: OpenDate) -> "DateForm":
+        return cls(
+            date=open_date.date.isoformat(),
+            genres=", ".join(open_date.genre_list),
+            pay_type=open_date.pay_type,
+            pay_amount=str(open_date.pay_amount or ""),
+            set_minutes=str(open_date.set_minutes or ""),
+            start_time=f"{open_date.start_time:%H:%M}" if open_date.start_time else "",
+            ages=open_date.ages,
+            notes=open_date.notes,
+        )
+
+    def parse(self) -> tuple[dict, list[str]]:
+        """Column values for an OpenDate, and what's wrong with them."""
+        genres = ",".join(clean_tags(self.genres))
+        notes = clean_text(self.notes)
+        errors = check_length("Genres", genres, 300) + check_length("Notes", notes, MAX_TEXT_LENGTH)
+        day = parse_date(self.date)
+        if day is None:
+            errors.append("Enter a date.")
+        start_time = parse_time(self.start_time)
+        if self.start_time.strip() and start_time is None:
+            errors.append("Enter the start time as hours and minutes, or leave it blank.")
+        set_minutes, problems = parse_number("Set length", self.set_minutes, 600)
+        errors += problems
+
+        pay_type = self.pay_type if self.pay_type in PAY_TYPES else ""
+        pay_amount = None
+        if pay_type == "flat":
+            pay_amount, problems = parse_number("A flat fee", self.pay_amount, 100_000)
+            errors += problems
+        elif pay_type == "door":
+            pay_amount, problems = parse_number("The band's percent of the door", self.pay_amount, 100)
+            errors += problems
+        elif clean_line(self.pay_amount):
+            errors.append("Choose a flat fee or door split to go with the amount, or clear it.")
+        return {
+            "date": day,
+            "genres": genres,
+            "pay_type": pay_type,
+            "pay_amount": pay_amount,
+            "set_minutes": set_minutes,
+            "start_time": start_time,
+            "ages": self.ages if self.ages in AGES else "",
+            "notes": notes,
+        }, errors

@@ -1,12 +1,14 @@
 """Database tables, as laid out in SPEC.md."""
 import datetime as dt
 
-from sqlalchemy import JSON, CheckConstraint, Date, DateTime, ForeignKey, String, Text
+from sqlalchemy import JSON, CheckConstraint, Date, DateTime, ForeignKey, String, Text, Time
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db import Base
 
 LOOKING_FOR = ["booking shows", "needs drummer", "needs bassist", "recording", "collab"]
+AGES = ["all ages", "18+", "21+"]
+PAY_TYPES = {"flat": "Flat fee", "door": "Door split", "tips": "Tips"}
 
 
 def one_of(column: str, *values: str) -> CheckConstraint:
@@ -91,6 +93,12 @@ class OpenDate(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     venue_id: Mapped[int] = mapped_column(ForeignKey("venue_profiles.id"), index=True)
     date: Mapped[dt.date] = mapped_column(Date, index=True)
+    genres: Mapped[str] = mapped_column(String(300), default="")  # blank means any
+    pay_type: Mapped[str] = mapped_column(String(20), default="")
+    pay_amount: Mapped[int | None]  # dollars for a flat fee, percent for a door split
+    set_minutes: Mapped[int | None]
+    start_time: Mapped[dt.time | None] = mapped_column(Time)
+    ages: Mapped[str] = mapped_column(String(20), default="")
     notes: Mapped[str] = mapped_column(Text, default="")
     status: Mapped[str] = mapped_column(String(20), default="open")
 
@@ -98,6 +106,18 @@ class OpenDate(Base):
     requests: Mapped[list["ShowRequest"]] = relationship(
         back_populates="open_date", order_by="ShowRequest.created_at"
     )
+
+    @property
+    def genre_list(self) -> list[str]:
+        return split_tags(self.genres)
+
+    @property
+    def pay(self) -> str:
+        if self.pay_amount and self.pay_type == "flat":
+            return f"${self.pay_amount:,} flat fee"
+        if self.pay_amount and self.pay_type == "door":
+            return f"{self.pay_amount}% of the door"
+        return PAY_TYPES.get(self.pay_type, "")
 
 
 class ShowRequest(Base):

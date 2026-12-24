@@ -1,3 +1,4 @@
+from datetime import date
 from typing import Annotated
 
 from fastapi import APIRouter, BackgroundTasks, Form, HTTPException, Request
@@ -6,14 +7,13 @@ from sqlalchemy.orm import Session
 
 from app import booking, mail, notifications
 from app.booking import BookingError
-from app.forms import MAX_TEXT_LENGTH, VenueForm, check_length, clean_text, parse_date
-from app.listings import approved_venues, available_dates
-from app.models import OpenDate, VenueProfile
+from app.forms import DateForm, VenueForm
+from app.listings import approved_venues, available_dates, genres_in_use
+from app.matching import bands_for_date
+from app.models import AGES, PAY_TYPES, OpenDate, VenueProfile
 from app.web import DB, VenueUser, can_view, flash, redirect, render, today
 
 router = APIRouter()
-
-Field = Annotated[str, Form()]
 
 
 def request_buttons(request: Request) -> dict:
@@ -77,7 +77,17 @@ def save(request: Request, db: DB, user: VenueUser, form: Annotated[VenueForm, F
 # Open dates
 
 
-def dates_page(request: Request, db: Session, venue: VenueProfile, date="", notes="", errors=()):
+def date_options(db: Session) -> dict:
+    """What the date form needs besides its own values."""
+    return {
+        "today": today(),
+        "ages": AGES,
+        "pay_types": PAY_TYPES,
+        "genres_in_use": genres_in_use(db),
+    }
+
+
+def dates_page(request: Request, db: Session, venue: VenueProfile, form: DateForm, errors=()):
     dates = db.scalars(
         select(OpenDate)
         .where(
@@ -89,30 +99,27 @@ def dates_page(request: Request, db: Session, venue: VenueProfile, date="", note
     ).all()
     return render(
         request, "my_dates.html", 400 if errors else 200,
-        venue=venue, dates=dates, date=date, notes=notes, errors=errors, today=today(),
+        venue=venue, dates=dates, form=form, errors=errors, **date_options(db),
     )
 
 
-def check_date(db: Session, venue: VenueProfile, date_text: str, notes: str, current=None):
-    """Return the parsed date and a list of problems. `current` is the date being edited."""
-    errors = check_length("Notes", notes, MAX_TEXT_LENGTH)
-    date = parse_date(date_text)
-    if date is None:
-        errors.append("Enter a date.")
-    elif current is not None and date == current.date:
-        pass
-    elif date < today():
+def check_day(db: Session, venue: VenueProfile, day: date | None, current=None) -> list[str]:
+    """Problems with posting on this day. `current` is the open date being edited."""
+    if day is None or (current is not None and day == current.date):
+        return []
+    errors = []
+    if day < today():
         errors.append("Choose today or a later date.")
     elif db.scalar(
         select(OpenDate.id).where(
-            OpenDate.venue_id == venue.id, OpenDate.date == date, OpenDate.status != "closed"
+            OpenDate.venue_id == venue.id, OpenDate.date == day, OpenDate.status != "closed"
         )
     ):
         errors.append("You already posted that date.")
-    if current is not None and date != current.date:
+    if current is not None:
         if any(r.open_date_id == current.id for r in booking.pending_requests(db, venue.id)):
             errors.append("Bands have asked for this date. Answer their requests before moving it.")
-    return date, errors
+    return errors
 
 
 def own_date(db: Session, user, date_id: int) -> OpenDate:
@@ -128,45 +135,43 @@ def my_dates(request: Request, db: DB, user: VenueUser):
     if user.venue is None:
         flash(request, "Create your venue profile before posting dates.")
         return redirect("/my/venue")
-    return dates_page(request, db, user.venue)
+    return dates_page(request, db, user.venue, DateForm())
 
 
 @router.post("/my/venue/dates")
-def add_date(request: Request, db: DB, user: VenueUser, date: Field = "", notes: Field = ""):
+def add_date(request: Request, db: DB, user: VenueUser, form: Annotated[DateForm, Form()]):
     if user.venue is None:
         return redirect("/my/venue")
-    notes = clean_text(notes)
-    parsed, errors = check_date(db, user.venue, date, notes)
+    values, errors = form.parse()
+    errors += check_day(db, user.venue, values["date"])
     if errors:
-        return dates_page(request, db, user.venue, date, notes, errors)
-    db.add(OpenDate(venue_id=user.venue.id, date=parsed, notes=notes))
+        return dates_page(request, db, user.venue, form, errors)
+    db.add(OpenDate(venue_id=user.venue.id, **values))
     db.commit()
     flash(request, "Date added.")
     return redirect("/my/venue/dates")
 
 
-def date_form_page(request: Request, open_date: OpenDate, back: str):
+def date_form_page(request: Request, db: Session, open_date: OpenDate, back: str):
     if open_date.status in ("booked", "closed"):
         flash(request, "That date can't be changed any more.")
         return redirect(back)
-    return render(
-        request, "date_form.html", back=back,
-        date=open_date.date.isoformat(), notes=open_date.notes, errors=[], today=today(),
-    )
+    form = DateForm.from_open_date(open_date)
+    return render(request, "date_form.html", back=back, form=form, errors=[], **date_options(db))
 
 
-def save_date(request: Request, db: Session, open_date: OpenDate, date: str, notes: str, back: str):
+def save_date(request: Request, db: Session, open_date: OpenDate, form: DateForm, back: str):
     if open_date.status in ("booked", "closed"):
         flash(request, "That date can't be changed any more.")
         return redirect(back)
-    notes = clean_text(notes)
-    parsed, errors = check_date(db, open_date.venue, date, notes, open_date)
+    values, errors = form.parse()
+    errors += check_day(db, open_date.venue, values["date"], open_date)
     if errors:
         return render(
-            request, "date_form.html", 400,
-            back=back, date=date, notes=notes, errors=errors, today=today(),
+            request, "date_form.html", 400, back=back, form=form, errors=errors, **date_options(db)
         )
-    open_date.date, open_date.notes = parsed, notes
+    for column, value in values.items():
+        setattr(open_date, column, value)
     db.commit()
     flash(request, "Date saved.")
     return redirect(back)
@@ -174,14 +179,24 @@ def save_date(request: Request, db: Session, open_date: OpenDate, date: str, not
 
 @router.get("/my/venue/dates/{date_id}")
 def edit_date_form(request: Request, db: DB, user: VenueUser, date_id: int):
-    return date_form_page(request, own_date(db, user, date_id), "/my/venue/dates")
+    return date_form_page(request, db, own_date(db, user, date_id), "/my/venue/dates")
 
 
 @router.post("/my/venue/dates/{date_id}")
 def edit_date(
-    request: Request, db: DB, user: VenueUser, date_id: int, date: Field = "", notes: Field = ""
+    request: Request, db: DB, user: VenueUser, date_id: int, form: Annotated[DateForm, Form()]
 ):
-    return save_date(request, db, own_date(db, user, date_id), date, notes, "/my/venue/dates")
+    return save_date(request, db, own_date(db, user, date_id), form, "/my/venue/dates")
+
+
+@router.get("/my/venue/dates/{date_id}/fits")
+def date_fits(request: Request, db: DB, user: VenueUser, date_id: int):
+    open_date = own_date(db, user, date_id)
+    if open_date.status not in booking.AVAILABLE or open_date.date < today():
+        flash(request, "That date isn't open any more.")
+        return redirect("/my/venue/dates")
+    fits = bands_for_date(db, open_date)
+    return render(request, "date_fits.html", open_date=open_date, fits=fits)
 
 
 @router.post("/my/venue/dates/{date_id}/remove")

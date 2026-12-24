@@ -1,5 +1,5 @@
 """Helpers shared by the routes: rendering, flash messages, the current user."""
-from datetime import date, datetime
+from datetime import date, datetime, time
 from pathlib import Path
 from typing import Annotated
 from zoneinfo import ZoneInfo
@@ -26,7 +26,13 @@ def long_date(value: date) -> str:
     return f"{value:%A, %B} {value.day}, {value.year}"
 
 
+def clock(value: time) -> str:
+    minutes = f":{value.minute:02}" if value.minute else ""
+    return f"{value.hour % 12 or 12}{minutes} {'AM' if value.hour < 12 else 'PM'}"
+
+
 templates.env.filters["long_date"] = long_date
+templates.env.filters["clock"] = clock
 
 
 def render(request: Request, template: str, status_code: int = 200, **context):

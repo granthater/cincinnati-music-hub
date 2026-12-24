@@ -38,12 +38,13 @@
   {% for show in shows %}
   {% set other = show.venue if link_to == "venue" else show.band %}
   <li>{{ date_tile(show.date) }}
-    <div><h3><a href="/{{ link_to }}s/{{ other.id }}">{{ other.name }}</a></h3></div></li>
+    <div><h3><a href="/{{ link_to }}s/{{ other.id }}">{{ other.name }}</a></h3>
+      <p><a href="/shows/{{ show.id }}">Show details</a></p></div></li>
   {% endfor %}
 </ul>
 {% endmacro %}
 
-{% macro date_rows(dates, can_request, requested_ids, show_venue=false) %}
+{% macro date_rows(dates, can_request, requested_ids, show_venue=false, reasons={}) %}
 <ul class="rows">
   {% for item in dates %}
   <li>{{ date_tile(item.date) }}
@@ -54,7 +55,8 @@
       {% else %}
       <h3>{{ item.date | long_date }}</h3>
       {% endif %}
-      {% if item.notes %}<p class="long-text">{{ item.notes }}</p>{% endif %}
+      {{ date_details(item) }}
+      {% if item.id in reasons %}<p class="reason">{{ reasons[item.id] }}</p>{% endif %}
     </div>
     {% if item.id in requested_ids %}
     <div class="actions fixed"><a href="/my/requests">You asked for this</a></div>
@@ -66,8 +68,37 @@
 </ul>
 {% endmacro %}
 
-{% macro date_fields(date, notes, today) %}
-<label>Date <input type="date" name="date" value="{{ date }}" min="{{ today.isoformat() }}" required></label>
-<label>Notes <small>Genre preference, pay or door split, capacity</small>
-  <textarea name="notes" rows="3" maxlength="5000">{{ notes }}</textarea></label>
+{% macro date_fields(form, today, ages, pay_types, genres_in_use) %}
+<label>Date <input type="date" name="date" value="{{ form.date }}" min="{{ today.isoformat() }}" required></label>
+<label>Genres wanted <small>Separate with commas. Leave blank if any genre is welcome.{% if genres_in_use %} Bands here play: {{ genres_in_use | join(", ") }}{% endif %}</small>
+  <input name="genres" value="{{ form.genres }}" maxlength="300"></label>
+<div class="pair">
+  <label>Pay
+    <select name="pay_type">
+      <option value="">Not set</option>
+      {% for value, label in pay_types.items() %}<option value="{{ value }}" {{ "selected" if value == form.pay_type }}>{{ label }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>Amount <input type="number" name="pay_amount" value="{{ form.pay_amount }}" min="1" max="100000" aria-describedby="pay-help"></label>
+</div>
+<small id="pay-help">For a flat fee, the dollars. For a door split, the band's percent. Leave blank to discuss.</small>
+<div class="pair">
+  <label>Start time <input type="time" name="start_time" value="{{ form.start_time }}"></label>
+  <label>Set length in minutes <input type="number" name="set_minutes" value="{{ form.set_minutes }}" min="1" max="600"></label>
+</div>
+<label>Ages
+  <select name="ages">
+    <option value="">Not set</option>
+    {% for option in ages %}<option {{ "selected" if option == form.ages }}>{{ option }}</option>{% endfor %}
+  </select>
+</label>
+<label>Notes <small>Anything else bands should know</small>
+  <textarea name="notes" rows="3" maxlength="5000">{{ form.notes }}</textarea></label>
+{% endmacro %}
+
+{% macro date_details(item) %}
+{% set details = [item.pay, item.start_time | clock ~ " start" if item.start_time else "", item.set_minutes ~ "-minute set" if item.set_minutes else "", item.ages] | select | list %}
+{% if details %}<p>{{ details | join(" · ") }}</p>{% endif %}
+{{ tags(item.genre_list) }}
+{% if item.notes %}<p class="long-text">{{ item.notes }}</p>{% endif %}
 {% endmacro %}

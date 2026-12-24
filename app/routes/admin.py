@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 
 from app import booking, mail, notifications
 from app.booking import BookingError
-from app.forms import BandForm, VenueForm
+from app.forms import BandForm, DateForm, VenueForm
 from app.models import BandProfile, OpenDate, Show, VenueProfile
 from app.routes.bands import band_form_page
 from app.routes.venues import date_form_page, save_date, venue_form_page
@@ -14,7 +14,6 @@ from app.web import DB, AdminUser, flash, redirect, render, today
 
 router = APIRouter(prefix="/admin")
 
-Field = Annotated[str, Form()]
 Kind = Literal["bands", "venues"]
 PROFILES = {"bands": BandProfile, "venues": VenueProfile}
 
@@ -104,14 +103,14 @@ def dates_and_shows(request: Request, db: DB, _: AdminUser):
 
 @router.get("/open-dates/{date_id}/edit")
 def edit_date_form(request: Request, db: DB, _: AdminUser, date_id: int):
-    return date_form_page(request, find(db, OpenDate, date_id), "/admin/dates")
+    return date_form_page(request, db, find(db, OpenDate, date_id), "/admin/dates")
 
 
 @router.post("/open-dates/{date_id}/edit")
 def edit_date(
-    request: Request, db: DB, _: AdminUser, date_id: int, date: Field = "", notes: Field = ""
+    request: Request, db: DB, _: AdminUser, date_id: int, form: Annotated[DateForm, Form()]
 ):
-    return save_date(request, db, find(db, OpenDate, date_id), date, notes, "/admin/dates")
+    return save_date(request, db, find(db, OpenDate, date_id), form, "/admin/dates")
 
 
 @router.post("/open-dates/{date_id}/remove")
