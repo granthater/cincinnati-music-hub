@@ -13,5 +13,13 @@
   <p>Create a profile so venues and other musicians can find you.</p>
   <p><a class="button" href="/my/band">Create your band profile</a></p>
   {% endif %}
+{% elif user.role == "venue" %}
+  {% if user.venue %}
+  {{ status_note(user.venue) }}
+  <p class="actions"><a class="button" href="/my/venue/dates">Manage open dates</a> <a class="button plain" href="/venues/{{ user.venue.id }}">View your profile</a> <a class="button plain" href="/my/venue">Edit profile</a></p>
+  {% else %}
+  <p>Create a profile, then post the dates you have open.</p>
+  <p><a class="button" href="/my/venue">Create your venue profile</a></p>
+  {% endif %}
 {% endif %}
 {% endblock %}

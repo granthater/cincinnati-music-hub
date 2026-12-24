@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% from "_macros.html" import date_rows, link_list, status_note %}
+{% block title %}{{ venue.name }}{% endblock %}
+{% block content %}
+{{ status_note(venue) }}
+<h1>{{ venue.name }}</h1>
+{% if venue.address %}<p class="muted">{{ venue.address }}</p>{% endif %}
+{% if venue.capacity %}<p class="muted">Capacity {{ venue.capacity }}</p>{% endif %}
+{% if venue.bio %}
+<h2>About</h2>
+<p class="long-text">{{ venue.bio }}</p>
+{% endif %}
+{{ link_list(venue.links) }}
+<h2>Open dates</h2>
+{% if dates %}{{ date_rows(dates) }}{% else %}<p>No open dates right now.</p>{% endif %}
+{% if request.state.user and request.state.user.id == venue.user_id %}
+<p class="actions"><a class="button plain" href="/my/venue">Edit profile</a> <a class="button plain" href="/my/venue/dates">Manage open dates</a></p>
+{% endif %}
+{% endblock %}

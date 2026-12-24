@@ -1,0 +1,174 @@
+from typing import Annotated
+
+from fastapi import APIRouter, Form, HTTPException, Request
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app import booking
+from app.forms import MAX_TEXT_LENGTH, VenueForm, check_length, clean_text, parse_date
+from app.listings import approved_venues, available_dates
+from app.models import OpenDate, VenueProfile
+from app.web import DB, VenueUser, can_view, flash, redirect, render, today
+
+router = APIRouter()
+
+Field = Annotated[str, Form()]
+
+
+@router.get("/venues")
+def directory(request: Request, db: DB):
+    return render(request, "venues.html", venues=approved_venues(db))
+
+
+@router.get("/venues/{venue_id}")
+def venue_page(request: Request, db: DB, venue_id: int):
+    venue = db.get(VenueProfile, venue_id)
+    if venue is None or not can_view(request, venue):
+        raise HTTPException(404)
+    dates = db.scalars(available_dates().where(OpenDate.venue_id == venue.id)).all()
+    return render(request, "venue.html", venue=venue, dates=dates)
+
+
+@router.get("/find-a-show")
+def find_a_show(request: Request, db: DB):
+    return render(request, "find_a_show.html", dates=db.scalars(available_dates()).all())
+
+
+def venue_form_page(request: Request, form: VenueForm, errors: list[str], heading: str):
+    status = 400 if errors else 200
+    return render(request, "venue_form.html", status, form=form, errors=errors, heading=heading)
+
+
+def own_heading(venue: VenueProfile | None) -> str:
+    return "Edit your venue profile" if venue else "Create your venue profile"
+
+
+@router.get("/my/venue")
+def edit_form(request: Request, user: VenueUser):
+    form = VenueForm.from_profile(user.venue)
+    return venue_form_page(request, form, [], own_heading(user.venue))
+
+
+@router.post("/my/venue")
+def save(request: Request, db: DB, user: VenueUser, form: Annotated[VenueForm, Form()]):
+    heading = own_heading(user.venue)
+    venue = user.venue or VenueProfile(user_id=user.id, status="pending")
+    errors = form.save_to(venue)
+    if errors:
+        return venue_form_page(request, form, errors, heading)
+    db.add(venue)
+    db.commit()
+    flash(request, "Profile saved.")
+    return redirect(f"/venues/{venue.id}")
+
+
+# Open dates
+
+
+def dates_page(request: Request, db: Session, venue: VenueProfile, date="", notes="", errors=()):
+    dates = db.scalars(
+        select(OpenDate)
+        .where(
+            OpenDate.venue_id == venue.id,
+            OpenDate.status != "closed",
+            OpenDate.date >= today(),
+        )
+        .order_by(OpenDate.date, OpenDate.id)
+    ).all()
+    return render(
+        request, "my_dates.html", 400 if errors else 200,
+        venue=venue, dates=dates, date=date, notes=notes, errors=errors, today=today(),
+    )
+
+
+def check_date(db: Session, venue: VenueProfile, date_text: str, notes: str, current=None):
+    """Return the parsed date and a list of problems. `current` is the date being edited."""
+    errors = check_length("Notes", notes, MAX_TEXT_LENGTH)
+    date = parse_date(date_text)
+    if date is None:
+        errors.append("Enter a date.")
+    elif current is not None and date == current.date:
+        pass
+    elif date < today():
+        errors.append("Choose today or a later date.")
+    elif db.scalar(
+        select(OpenDate.id).where(
+            OpenDate.venue_id == venue.id, OpenDate.date == date, OpenDate.status != "closed"
+        )
+    ):
+        errors.append("You already posted that date.")
+    return date, errors
+
+
+def own_date(db: Session, user, date_id: int) -> OpenDate:
+    """One of this venue's dates that can still be changed."""
+    open_date = db.get(OpenDate, date_id)
+    if open_date is None or user.venue is None or open_date.venue_id != user.venue.id:
+        raise HTTPException(404)
+    return open_date
+
+
+@router.get("/my/venue/dates")
+def my_dates(request: Request, db: DB, user: VenueUser):
+    if user.venue is None:
+        flash(request, "Create your venue profile before posting dates.")
+        return redirect("/my/venue")
+    return dates_page(request, db, user.venue)
+
+
+@router.post("/my/venue/dates")
+def add_date(request: Request, db: DB, user: VenueUser, date: Field = "", notes: Field = ""):
+    if user.venue is None:
+        return redirect("/my/venue")
+    notes = clean_text(notes)
+    parsed, errors = check_date(db, user.venue, date, notes)
+    if errors:
+        return dates_page(request, db, user.venue, date, notes, errors)
+    db.add(OpenDate(venue_id=user.venue.id, date=parsed, notes=notes))
+    db.commit()
+    flash(request, "Date added.")
+    return redirect("/my/venue/dates")
+
+
+@router.get("/my/venue/dates/{date_id}")
+def edit_date_form(request: Request, db: DB, user: VenueUser, date_id: int):
+    open_date = own_date(db, user, date_id)
+    if open_date.status in ("booked", "closed"):
+        flash(request, "That date can't be changed any more.")
+        return redirect("/my/venue/dates")
+    return render(
+        request, "date_form.html",
+        date=open_date.date.isoformat(), notes=open_date.notes, errors=[], today=today(),
+    )
+
+
+@router.post("/my/venue/dates/{date_id}")
+def edit_date(
+    request: Request, db: DB, user: VenueUser, date_id: int, date: Field = "", notes: Field = ""
+):
+    open_date = own_date(db, user, date_id)
+    if open_date.status in ("booked", "closed"):
+        flash(request, "That date can't be changed any more.")
+        return redirect("/my/venue/dates")
+    notes = clean_text(notes)
+    parsed, errors = check_date(db, user.venue, date, notes, open_date)
+    if errors:
+        return render(
+            request, "date_form.html", 400, date=date, notes=notes, errors=errors, today=today()
+        )
+    open_date.date, open_date.notes = parsed, notes
+    db.commit()
+    flash(request, "Date saved.")
+    return redirect("/my/venue/dates")
+
+
+@router.post("/my/venue/dates/{date_id}/remove")
+def remove_date(request: Request, db: DB, user: VenueUser, date_id: int):
+    open_date = own_date(db, user, date_id)
+    if open_date.status == "booked":
+        flash(request, "That date has a confirmed show, so it can't be removed.")
+    else:
+        booking.close_date(open_date)
+        db.commit()
+        flash(request, "Date removed.")
+    return redirect("/my/venue/dates")

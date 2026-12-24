@@ -70,8 +70,13 @@ new file in `app/migrations/versions/`. A test fails if the models and migration
 - `/bands` lists approved bands, with genre and looking-for filters.
 - Each band's page shows its whole profile and its upcoming confirmed shows.
 
+### 3. Venue profiles and open dates (done)
+- Venues create and edit a profile at `/my/venue`. New profiles are `pending`.
+- Venues add, edit, and remove open dates at `/my/venue/dates`.
+- `/venues` lists approved venues, and each venue's page lists its open dates.
+- `/find-a-show` lists every open date at approved venues, soonest first.
+
 ### What's left
-- 3: venue profiles and open dates
 - 4: show requests
 - 5: calendar and admin
 - 6: email and deployment

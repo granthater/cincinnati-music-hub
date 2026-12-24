@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% from "_macros.html" import error_list %}
+{% block title %}{{ heading }}{% endblock %}
+{% block content %}
+<h1>{{ heading }}</h1>
+{{ error_list(errors) }}
+<form method="post" class="stack narrow">
+  <label>Venue name <input name="name" value="{{ form.name }}" maxlength="100" required></label>
+  <label>Address <input name="address" value="{{ form.address }}" maxlength="200"></label>
+  <label>Capacity <input type="number" name="capacity" value="{{ form.capacity }}" min="1" max="100000"></label>
+  <label>Bio <textarea name="bio" rows="6" maxlength="5000">{{ form.bio }}</textarea></label>
+  <label>Links <small>Full web addresses, one per line</small>
+    <textarea name="links" rows="3">{{ form.links }}</textarea></label>
+  <button>Save profile</button>
+</form>
+{% endblock %}

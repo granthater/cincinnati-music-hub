@@ -21,6 +21,14 @@ Choices the spec didn't settle, each with its reason.
 - **Genres are free text, saved in lowercase; looking-for tags are the spec's five.** The filters match whole tags, so "rock" doesn't match "rockabilly".
 - **Links and photos must be http or https addresses.** This blocks `javascript:` links. Photos aren't uploaded because the spec stores a photo URL.
 
+## Milestone 3: Venue profiles and open dates
+- **Removing a date marks it `closed`.** The spec has that status, and the row has to stay while requests point at it. Closed dates are hidden everywhere.
+- **A booked date can't be edited or removed by the venue.** A band is counting on it. Admins can remove the show.
+- **A venue can post a given date once.** This stops double clicks from making duplicates. A removed date can be posted again.
+- **A pending venue can post dates, but they stay hidden until it's approved.**
+- **Dates in the past disappear from the lists.** Nobody can request them.
+- **Added a `/venues` list.** The Users section says bands browse venues, and the features list names no page for it.
+
 ## Suggested later
 - Password reset and email verification.
 - Limiting repeated login attempts.

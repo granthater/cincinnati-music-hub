@@ -42,3 +42,27 @@
   {% endfor %}
 </ul>
 {% endmacro %}
+
+{% macro date_rows(dates, show_venue=false) %}
+<ul class="rows">
+  {% for item in dates %}
+  <li>{{ date_tile(item.date) }}
+    <div>
+      {% if show_venue %}
+      <h3><a href="/venues/{{ item.venue.id }}">{{ item.venue.name }}</a></h3>
+      <p class="muted">{{ item.date | long_date }}{% if item.venue.address %} · {{ item.venue.address }}{% endif %}{% if item.venue.capacity %} · capacity {{ item.venue.capacity }}{% endif %}</p>
+      {% else %}
+      <h3>{{ item.date | long_date }}</h3>
+      {% endif %}
+      {% if item.notes %}<p class="long-text">{{ item.notes }}</p>{% endif %}
+    </div>
+  </li>
+  {% endfor %}
+</ul>
+{% endmacro %}
+
+{% macro date_fields(date, notes, today) %}
+<label>Date <input type="date" name="date" value="{{ date }}" min="{{ today.isoformat() }}" required></label>
+<label>Notes <small>Genre preference, pay or door split, capacity</small>
+  <textarea name="notes" rows="3" maxlength="5000">{{ notes }}</textarea></label>
+{% endmacro %}

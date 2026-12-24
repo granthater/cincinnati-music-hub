@@ -1,13 +1,15 @@
 """Cleaning and checking what people type into profile forms."""
+from datetime import date
 from urllib.parse import urlsplit
 
 from pydantic import BaseModel
 
-from app.models import LOOKING_FOR, BandProfile
+from app.models import LOOKING_FOR, BandProfile, VenueProfile
 
 MAX_LINKS = 10
 MAX_URL_LENGTH = 500
 MAX_TEXT_LENGTH = 5000
+MAX_CAPACITY = 100_000
 
 
 def clean_line(value: str) -> str:
@@ -100,3 +102,55 @@ class BandForm(BaseModel):
         band.genres, band.links = genres, links
         band.looking_for = ",".join(tag for tag in LOOKING_FOR if tag in self.looking_for)
         return []
+
+
+class VenueForm(BaseModel):
+    name: str = ""
+    address: str = ""
+    capacity: str = ""
+    bio: str = ""
+    links: str = ""
+
+    @classmethod
+    def from_profile(cls, venue: VenueProfile | None) -> "VenueForm":
+        if venue is None:
+            return cls()
+        return cls(
+            name=venue.name,
+            address=venue.address,
+            capacity="" if venue.capacity is None else str(venue.capacity),
+            bio=venue.bio,
+            links="\n".join(venue.links),
+        )
+
+    def save_to(self, venue: VenueProfile) -> list[str]:
+        """Copy the form into the profile, or return what's wrong and change nothing."""
+        name, address, capacity_text = map(clean_line, (self.name, self.address, self.capacity))
+        bio = clean_text(self.bio)
+        links = link_lines(self.links)
+        errors = (
+            check_name(name)
+            + check_length("Address", address, 200)
+            + check_length("Bio", bio, MAX_TEXT_LENGTH)
+            + check_links(links)
+        )
+        capacity = None
+        if capacity_text:
+            try:
+                capacity = int(capacity_text)
+            except ValueError:
+                capacity = 0
+            if not 1 <= capacity <= MAX_CAPACITY:
+                errors.append(f"Capacity must be a whole number from 1 to {MAX_CAPACITY:,}, or blank.")
+        if errors:
+            return errors
+        venue.name, venue.address, venue.capacity = name, address, capacity
+        venue.bio, venue.links = bio, links
+        return []
+
+
+def parse_date(value: str) -> date | None:
+    try:
+        return date.fromisoformat(value.strip())
+    except ValueError:
+        return None

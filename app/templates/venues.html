@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Venues{% endblock %}
+{% block content %}
+<h1>Venues</h1>
+{% if venues %}
+<ul class="cards">
+  {% for venue in venues %}
+  <li>
+    <h2><a href="/venues/{{ venue.id }}">{{ venue.name }}</a></h2>
+    {% if venue.address %}<p class="muted">{{ venue.address }}</p>{% endif %}
+    {% if venue.capacity %}<p class="muted">Capacity {{ venue.capacity }}</p>{% endif %}
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<p>No venues are listed yet.</p>
+{% endif %}
+{% endblock %}

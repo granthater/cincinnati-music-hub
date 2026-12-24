@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% from "_macros.html" import date_fields, date_tile, error_list, status_note %}
+{% block title %}Open dates{% endblock %}
+{% block content %}
+{{ status_note(venue) }}
+<h1>Open dates</h1>
+{% if dates %}
+<ul class="rows">
+  {% for item in dates %}
+  <li>{{ date_tile(item.date) }}
+    <div>
+      <h3>{{ item.date | long_date }} <span class="badge {{ item.status }}">{{ item.status }}</span></h3>
+      {% if item.notes %}<p class="long-text">{{ item.notes }}</p>{% endif %}
+    </div>
+    {% if item.status != "booked" %}
+    <div class="actions fixed">
+      <a class="button plain small" href="/my/venue/dates/{{ item.id }}">Edit</a>
+      <form method="post" action="/my/venue/dates/{{ item.id }}/remove"><button class="danger small">Remove</button></form>
+    </div>
+    {% endif %}
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<p>You have no upcoming dates posted.</p>
+{% endif %}
+<h2>Add a date</h2>
+{{ error_list(errors) }}
+<form method="post" class="stack narrow">
+  {{ date_fields(date, notes, today) }}
+  <button>Add date</button>
+</form>
+{% endblock %}

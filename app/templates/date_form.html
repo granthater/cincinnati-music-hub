@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% from "_macros.html" import date_fields, error_list %}
+{% block title %}Edit open date{% endblock %}
+{% block content %}
+<h1>Edit open date</h1>
+{{ error_list(errors) }}
+<form method="post" class="stack narrow">
+  {{ date_fields(date, notes, today) }}
+  <button>Save date</button>
+</form>
+<p><a href="/my/venue/dates">Back to open dates</a></p>
+{% endblock %}
