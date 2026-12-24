@@ -76,7 +76,12 @@ new file in `app/migrations/versions/`. A test fails if the models and migration
 - `/venues` lists approved venues, and each venue's page lists its open dates.
 - `/find-a-show` lists every open date at approved venues, soonest first.
 
+### 4. Show requests (done)
+- Bands with an approved profile request an open date with a message, and optionally songs or a link.
+- `/my/requests` shows a band its requests and lets it withdraw pending ones.
+- `/my/venue/requests` shows a venue its pending requests, to accept or decline.
+- Accepting books the date, creates the show, and declines every other pending request for that date.
+
 ### What's left
-- 4: show requests
 - 5: calendar and admin
 - 6: email and deployment

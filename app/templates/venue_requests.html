@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% from "_macros.html" import date_tile %}
+{% block title %}Show requests{% endblock %}
+{% block content %}
+<h1>Show requests</h1>
+{% if requests %}
+<p>Accepting a request books the date and declines every other request for it.</p>
+<ul class="rows">
+  {% for item in requests %}
+  <li>{{ date_tile(item.open_date.date) }}
+    <div>
+      <h3><a href="/bands/{{ item.band.id }}">{{ item.band.name }}</a></h3>
+      <p class="muted">{{ item.open_date.date | long_date }}</p>
+      <p class="long-text">{{ item.message }}</p>
+    </div>
+    <div class="actions fixed">
+      <form method="post" action="/requests/{{ item.id }}/accept"><button class="small">Accept</button></form>
+      <form method="post" action="/requests/{{ item.id }}/decline"><button class="danger small">Decline</button></form>
+    </div>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<p>No requests are waiting for you.</p>
+{% endif %}
+{% endblock %}

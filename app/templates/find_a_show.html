@@ -4,5 +4,5 @@
 {% block content %}
 <h1>Find a Show</h1>
 <p>Dates that venues have open for bands.</p>
-{% if dates %}{{ date_rows(dates, show_venue=true) }}{% else %}<p>No open dates right now. Check back soon.</p>{% endif %}
+{% if dates %}{{ date_rows(dates, can_request, requested_ids, show_venue=true) }}{% else %}<p>No open dates right now. Check back soon.</p>{% endif %}
 {% endblock %}

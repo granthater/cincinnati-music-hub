@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% from "_macros.html" import date_tile %}
+{% block title %}Your requests{% endblock %}
+{% block content %}
+<h1>Your requests</h1>
+{% if requests %}
+<ul class="rows">
+  {% for item in requests %}
+  {% set venue = item.open_date.venue %}
+  <li>{{ date_tile(item.open_date.date) }}
+    <div>
+      <h3>{% if venue.status == "approved" %}<a href="/venues/{{ venue.id }}">{{ venue.name }}</a>{% else %}{{ venue.name }}{% endif %}
+        <span class="badge {{ item.status }}">{{ item.status }}</span></h3>
+      <p class="muted">{{ item.open_date.date | long_date }}</p>
+      <p class="long-text">{{ item.message }}</p>
+    </div>
+    {% if item.status == "pending" %}
+    <div class="actions fixed">
+      <form method="post" action="/requests/{{ item.id }}/withdraw"><button class="danger small">Withdraw</button></form>
+    </div>
+    {% endif %}
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<p>You haven't requested any shows yet. <a href="/find-a-show">Find a show</a></p>
+{% endif %}
+{% endblock %}

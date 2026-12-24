@@ -29,6 +29,16 @@ Choices the spec didn't settle, each with its reason.
 - **Dates in the past disappear from the lists.** Nobody can request them.
 - **Added a `/venues` list.** The Users section says bands browse venues, and the features list names no page for it.
 
+## Milestone 4: Show requests
+- **Several bands can request the same date.** The spec declines the "others on that date" when one is accepted, so a date that's `requested` still takes requests.
+- **Declining or withdrawing sets the date back to `open` even if other requests are pending.** That's the spec's wording: open unless another request is accepted. The other requests can still be accepted.
+- **A band can have one live request per date.** It can ask again after withdrawing or being declined.
+- **Songs or a link are saved at the end of the message.** The data model has one `message` column.
+- **Removing a date declines its pending requests,** so no band is left waiting on a date that's gone.
+- **A date with pending requests can't be moved to another day,** because bands asked for the original one. Its notes can change.
+- **Requests from bands an admin removed are hidden from venues,** and they come back if the band is approved again.
+- **Status changes are conditional updates in the database,** so two people clicking at once can't book a date twice.
+
 ## Suggested later
 - Password reset and email verification.
 - Limiting repeated login attempts.

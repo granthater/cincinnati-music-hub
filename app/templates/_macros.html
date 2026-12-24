@@ -43,7 +43,7 @@
 </ul>
 {% endmacro %}
 
-{% macro date_rows(dates, show_venue=false) %}
+{% macro date_rows(dates, can_request, requested_ids, show_venue=false) %}
 <ul class="rows">
   {% for item in dates %}
   <li>{{ date_tile(item.date) }}
@@ -56,6 +56,11 @@
       {% endif %}
       {% if item.notes %}<p class="long-text">{{ item.notes }}</p>{% endif %}
     </div>
+    {% if item.id in requested_ids %}
+    <div class="actions fixed"><a href="/my/requests">You asked for this</a></div>
+    {% elif can_request %}
+    <div class="actions fixed"><a class="button small" href="/open-dates/{{ item.id }}/request">Request</a></div>
+    {% endif %}
   </li>
   {% endfor %}
 </ul>

@@ -12,7 +12,7 @@
 {% endif %}
 {{ link_list(venue.links) }}
 <h2>Open dates</h2>
-{% if dates %}{{ date_rows(dates) }}{% else %}<p>No open dates right now.</p>{% endif %}
+{% if dates %}{{ date_rows(dates, can_request, requested_ids) }}{% else %}<p>No open dates right now.</p>{% endif %}
 {% if request.state.user and request.state.user.id == venue.user_id %}
 <p class="actions"><a class="button plain" href="/my/venue">Edit profile</a> <a class="button plain" href="/my/venue/dates">Manage open dates</a></p>
 {% endif %}

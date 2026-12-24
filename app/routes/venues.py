@@ -5,6 +5,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app import booking
+from app.booking import BookingError
 from app.forms import MAX_TEXT_LENGTH, VenueForm, check_length, clean_text, parse_date
 from app.listings import approved_venues, available_dates
 from app.models import OpenDate, VenueProfile
@@ -13,6 +14,16 @@ from app.web import DB, VenueUser, can_view, flash, redirect, render, today
 router = APIRouter()
 
 Field = Annotated[str, Form()]
+
+
+def request_buttons(request: Request) -> dict:
+    """Which dates get a request button. Visitors get one too; it takes them to log in."""
+    user = request.state.user
+    band = user.band if user else None
+    return {
+        "can_request": user is None or user.role == "band",
+        "requested_ids": booking.requested_date_ids(band) if band else set(),
+    }
 
 
 @router.get("/venues")
@@ -26,12 +37,13 @@ def venue_page(request: Request, db: DB, venue_id: int):
     if venue is None or not can_view(request, venue):
         raise HTTPException(404)
     dates = db.scalars(available_dates().where(OpenDate.venue_id == venue.id)).all()
-    return render(request, "venue.html", venue=venue, dates=dates)
+    return render(request, "venue.html", venue=venue, dates=dates, **request_buttons(request))
 
 
 @router.get("/find-a-show")
 def find_a_show(request: Request, db: DB):
-    return render(request, "find_a_show.html", dates=db.scalars(available_dates()).all())
+    dates = db.scalars(available_dates()).all()
+    return render(request, "find_a_show.html", dates=dates, **request_buttons(request))
 
 
 def venue_form_page(request: Request, form: VenueForm, errors: list[str], heading: str):
@@ -97,6 +109,9 @@ def check_date(db: Session, venue: VenueProfile, date_text: str, notes: str, cur
         )
     ):
         errors.append("You already posted that date.")
+    if current is not None and date != current.date:
+        if any(r.open_date_id == current.id for r in booking.pending_requests(db, venue.id)):
+            errors.append("Bands have asked for this date. Answer their requests before moving it.")
     return date, errors
 
 
@@ -165,10 +180,11 @@ def edit_date(
 @router.post("/my/venue/dates/{date_id}/remove")
 def remove_date(request: Request, db: DB, user: VenueUser, date_id: int):
     open_date = own_date(db, user, date_id)
-    if open_date.status == "booked":
-        flash(request, "That date has a confirmed show, so it can't be removed.")
-    else:
-        booking.close_date(open_date)
+    try:
+        booking.close_date(db, open_date)
         db.commit()
         flash(request, "Date removed.")
+    except BookingError as error:
+        db.rollback()
+        flash(request, str(error))
     return redirect("/my/venue/dates")

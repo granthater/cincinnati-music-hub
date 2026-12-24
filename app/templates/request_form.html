@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% from "_macros.html" import error_list %}
+{% block title %}Request a show{% endblock %}
+{% block content %}
+{% set band = request.state.user.band %}
+<h1>Request a show</h1>
+<p><a href="/venues/{{ open_date.venue.id }}">{{ open_date.venue.name }}</a>, {{ open_date.date | long_date }}</p>
+{% if open_date.notes %}<p class="long-text">{{ open_date.notes }}</p>{% endif %}
+{{ error_list(errors) }}
+{% if band.status != "approved" %}
+<p class="status-note">Your profile needs an admin's approval before you can request shows.</p>
+{% else %}
+<form method="post" class="stack narrow">
+  <label>Message <small>Say who you are and why this date suits you</small>
+    <textarea name="message" rows="5" maxlength="2000" required>{{ message }}</textarea></label>
+  <label>Songs or a link <small>Optional. A short set list, or where to hear you</small>
+    <textarea name="songs" rows="3" maxlength="1000">{{ songs }}</textarea></label>
+  <button>Send request</button>
+</form>
+{% endif %}
+{% endblock %}
