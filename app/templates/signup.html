@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% from "_macros.html" import error_list %}
+{% block title %}Sign up{% endblock %}
+{% block content %}
+<h1>Sign up</h1>
+{{ error_list(errors) }}
+<form method="post" class="stack narrow">
+  <fieldset>
+    <legend>I'm signing up as a</legend>
+    <label class="check"><input type="radio" name="role" value="band" required {{ "checked" if role == "band" }}> Band</label>
+    <label class="check"><input type="radio" name="role" value="venue" {{ "checked" if role == "venue" }}> Venue</label>
+  </fieldset>
+  <label>Email <input type="email" name="email" value="{{ email }}" maxlength="254" autocomplete="email" required></label>
+  <label>Password <small>At least 8 characters</small>
+    <input type="password" name="password" minlength="8" maxlength="72" autocomplete="new-password" required></label>
+  <button>Sign up</button>
+</form>
+<p>Already have an account? <a href="/login">Log in</a></p>
+{% endblock %}

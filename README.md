@@ -1,0 +1,73 @@
+# Cincinnati Music Hub
+
+A web app where Cincinnati bands, venues, and promoters find each other. Bands promote their
+music and request shows; venues post open dates and choose who plays. The full specification is
+in [SPEC.md](SPEC.md), and choices the spec left open are in [DECISIONS.md](DECISIONS.md).
+
+## Local setup
+
+You need Python 3.12. In PowerShell:
+
+```powershell
+py -3.12 -m venv .venv
+.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+python -m app.seed
+uvicorn app.main:app --reload
+```
+
+On macOS or Linux, use `python3.12 -m venv .venv` and `source .venv/bin/activate`. Then open
+http://localhost:8000.
+
+The app creates and updates its database tables when it starts. In development the database is
+`musichub.db` in this folder; delete that file to start over.
+
+### Seeded accounts
+
+`python -m app.seed` adds fake accounts, all with the password `musichub-dev`:
+`admin@example.com`, `venue1@example.com` to `venue3@example.com`, and `band1@example.com` to
+`band5@example.com`. It does nothing if the database already has users, and it won't run in
+production.
+
+### Making an admin
+
+There is no admin signup. Sign up normally, then change the role in the database:
+
+```sql
+UPDATE users SET role = 'admin' WHERE email = 'you@example.com';
+```
+
+## Tests
+
+```
+pytest -q
+```
+
+Tests use an in-memory database and never touch `musichub.db`.
+
+## Configuration
+
+| Variable | Development default | Meaning |
+| --- | --- | --- |
+| `SECRET_KEY` | a fixed development key | Signs session cookies. At least 32 random characters in production. |
+| `DATABASE_URL` | `sqlite:///./musichub.db` | SQLite or Postgres URL. |
+| `EMAIL_BACKEND` | `log` | How email is sent. Used from milestone 6. |
+| `APP_ENV` | `development` | Set to `production` to require the three above and send cookies over HTTPS only. |
+
+## Changing the database
+
+Edit `app/models.py`, then run `alembic revision --autogenerate -m "what changed"` and review the
+new file in `app/migrations/versions/`. A test fails if the models and migrations disagree.
+
+## Milestones
+
+### 1. Foundation (done)
+- Sign up as a band or venue, log in, and log out. Passwords are hashed with bcrypt.
+- Database tables, migrations, configuration, and the seed script.
+
+### What's left
+- 2: band profiles and directory
+- 3: venue profiles and open dates
+- 4: show requests
+- 5: calendar and admin
+- 6: email and deployment
