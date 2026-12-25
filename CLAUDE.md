@@ -23,3 +23,8 @@
 ## Scope
 - Do not add features outside SPEC.md. If you think one is needed, note it in DECISIONS.md under "Suggested later."
 - Do not add paid services, external APIs, or payment code.
+
+## Status
+- Milestones 1-7 are built. Next ideas are in DECISIONS.md under "Suggested later".
+- Never verified: a real `docker build`, a live Postgres server, a real SMTP server.
+- On Windows, uvicorn `--reload` hangs without a console; restart the server instead.
